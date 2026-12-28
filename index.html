@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HabiStats PT — Observatório da Construção &amp; Habitação (308 Municípios) | Tiago Rodrigues</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #f7f7f8;
+      --card: #ffffff;
+      --border: #e4e6ea;
+      --foreground: #0a0a0a;
+      --muted-foreground: #5b6472;
+      --primary: #e13b47;
+      --primary-foreground: #ffffff;
+      --ink: #0a0a0a;
+      --ink2: #1f2937;
+      --crimson: #e13b47;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #e13b47;
+      --chart-2: #0a0a0a;
+      --chart-3: #15803d;
+      --chart-4: #b45309;
+    }
+    html.dark {
+      --background: #0a0a0a;
+      --content: #111317;
+      --card: #15181e;
+      --border: #262b35;
+      --foreground: #f8fafc;
+      --muted-foreground: #9ca3af;
+      --primary: #e13b47;
+      --primary-foreground: #ffffff;
+      --ink: #f8fafc;
+      --ink2: #d1d5db;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #e13b47;
+      --chart-2: #f8fafc;
+      --chart-3: #22c55e;
+      --chart-4: #f59e0b;
+    }
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top-stripe { display: flex; height: 4px; width: 100%; }
+    .top-stripe-dark { flex: 0 0 78%; background: #0a0a0a; }
+    .top-stripe-red { flex: 1; background: #e13b47; }
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      background: color-mix(in srgb, var(--background) 96%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .brand-bar { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--foreground); }
+    .brand-name { font-size: 0.9rem; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+    .brand-sep { width: 1px; height: 18px; background: var(--border); }
+    .brand-portal { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson); }
+    .nav-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .nav-link-ed {
+      color: var(--foreground); text-decoration: none;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 5px 8px; border-bottom: 2px solid transparent; transition: 0.15s;
+    }
+    .nav-link-ed:hover { color: var(--crimson); border-bottom-color: var(--crimson); }
+    .hero-ed {
+      max-width: 1180px; margin: 0 auto; padding: 26px 16px 20px;
+      border-bottom: 2px solid var(--foreground);
+    }
+    .eyebrow-ed {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--crimson); margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+    }
+    .eyebrow-ed::before { content: ""; display: inline-block; width: 20px; height: 2px; background: var(--crimson); }
+    .title-ed {
+      margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.35rem); font-weight: 900;
+      line-height: 1.02; letter-spacing: -0.035em; text-transform: uppercase;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .tab-btn {
+      font-size: 0.73rem !important; font-weight: 800 !important;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .tab-active {
+      background: var(--foreground) !important;
+      color: var(--background) !important;
+      border-color: var(--foreground) !important;
+      border-bottom: 3px solid var(--crimson) !important;
+    }
+    .stat-row:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+    svg text { font-size: 11.5px; fill: var(--muted-foreground); font-family: "Inter", sans-serif; }
+    footer.ed-foot {
+      max-width: 1180px; margin: 36px auto 0; padding: 20px 16px 44px;
+      border-top: 2px solid var(--foreground);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-size: 0.78rem; color: var(--muted-foreground);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="top-stripe"><div class="top-stripe-dark"></div><div class="top-stripe-red"></div></div>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a href="https://tiagojoaor.github.io/" class="brand-bar">
+        <span class="brand-name">Tiago Rodrigues</span>
+        <span class="brand-sep"></span>
+        <span class="brand-portal">HabiStats PT · 308 Municípios</span>
+      </a>
+      <div class="nav-actions">
+        <div class="relative w-56 sm:w-64">
+          <input id="global-search" type="text" placeholder="Pesquisar município... (ex: Viseu)"
+                 autocomplete="off"
+                 class="w-full px-3 py-1.5 text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          <div id="global-dropdown"
+               class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto border border-[var(--border)] bg-[var(--card)] shadow-lg z-50"></div>
+        </div>
+        <button id="theme-btn" onclick="toggleTheme()"
+                class="px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer hover:border-[var(--primary)]">
+          Modo Escuro
+        </button>
+        <a href="https://tiagojoaor.github.io/" class="nav-link-ed">← Portfólio</a>
+        <a href="https://github.com/TiagoJoaoR/habistats-pt" target="_blank" rel="noopener" class="nav-link-ed">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-ed">
+    <div class="eyebrow-ed">Habitação &amp; Território · Dados Oficiais (INE · Eurostat · BPstat · RNAL)</div>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="title-ed">HabiStats <span style="color:var(--crimson)">PT</span></h1>
+        <p class="text-sm text-[var(--muted-foreground)] mt-2 max-w-3xl">
+          Observatório interativo dos 308 municípios portugueses (2016–2025): preços medianos, esforço habitacional, licenciamento, pressão turística e simulador paramétrico de custos e viabilidade (INE ICCHN).
+        </p>
+      </div>
+    </div>
+    <div class="mt-5 flex gap-2 overflow-x-auto whitespace-nowrap pb-0.5">
+      <button data-tab="ficha" onclick="switchTab('ficha')"
+              class="tab-btn tab-active px-4 py-2 border border-[var(--border)] cursor-pointer transition">
+        01 · Ficha Municipal
+      </button>
+      <button data-tab="rankings" onclick="switchTab('rankings')"
+              class="tab-btn px-4 py-2 border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer transition">
+        02 · Rankings (308)
+      </button>
+      <button data-tab="comparar" onclick="switchTab('comparar')"
+              class="tab-btn px-4 py-2 border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer transition">
+        03 · Confronto Direto (VS)
+      </button>
+      <button data-tab="custos" onclick="switchTab('custos')"
+              class="tab-btn px-4 py-2 border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer transition">
+        04 · Custos, INE &amp; Viabilidade
+      </button>
+    </div>
+  </header>
+<main class="max-w-[1180px] mx-auto px-4 py-6 space-y-5">
+    <!-- ==================== TAB 1: FICHA DO MUNICIPIO ==================== -->
+    <section id="tab-ficha" class="space-y-4">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-[var(--muted-foreground)] font-semibold mr-1">Acesso rápido:</span>
+        <button onclick="openMun('1823')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer font-semibold">Viseu</button>
+        <button onclick="openMun('1821')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Tondela</button>
+        <button onclick="openMun('1824')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Vouzela</button>
+        <button onclick="openMun('1106')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Lisboa</button>
+        <button onclick="openMun('1312')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Porto</button>
+        <button onclick="openMun('0603')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Coimbra</button>
+        <button onclick="openMun('0303')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Braga</button>
+        <button onclick="openMun('0808')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Loulé</button>
+        <button onclick="openMun('3103')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Funchal</button>
+        <button onclick="openMun('0402')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Bragança</button>
+      </div>
+
+      <div id="ficha-hero" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 space-y-4">
+          <div id="ficha-stats-mercado" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"></div>
+          <div id="ficha-stats-parque" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"></div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-sm font-bold m-0">Evolução do Preço de Venda (€/m²) vs. Custo Técnico Obra Nova</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">2016–2025 · INE + ICCHN</span>
+            </div>
+            <div id="chart-vendas" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-sm font-bold m-0">Dinâmica de Construção: Fogos Licenciados vs. Concluídos</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">2016–2025 · INE</span>
+            </div>
+            <div id="chart-fogos" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div id="ficha-vizinhos" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: RANKINGS ==================== -->
+    <section id="tab-rankings" class="hidden space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Indicador do Ranking</label>
+            <select id="rank-metric" onchange="renderRankings()"
+                    class="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Região (NUTS II / III)</label>
+            <select id="rank-region" onchange="renderRankings()"
+                    class="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Ordem</label>
+            <select id="rank-dir" onchange="renderRankings()"
+                    class="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="desc">Maior → Menor (Top)</option>
+              <option value="asc">Menor → Maior (Base)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Filtrar Município</label>
+            <input id="rank-filter" type="text" placeholder="Ex: Viseu, Algarve..." oninput="renderRankings()"
+                   class="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <h2 id="rank-title" class="text-sm font-bold m-0">Ranking Nacional</h2>
+          <span id="rank-count" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] uppercase">
+                <th class="py-2.5 px-3 w-12">#</th>
+                <th class="py-2.5 px-3">Município</th>
+                <th class="py-2.5 px-3">NUTS III</th>
+                <th class="py-2.5 px-3 text-right" id="rank-col-lbl">Valor</th>
+                <th class="py-2.5 px-3 w-44 hidden sm:table-cell">Escala Relativa</th>
+                <th class="py-2.5 px-3 text-right">Venda €/m²</th>
+                <th class="py-2.5 px-3 text-right">Esforço %</th>
+                <th class="py-2.5 px-3 text-right">Residual Solo</th>
+              </tr>
+            </thead>
+            <tbody id="rank-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CONFRONTO DIRETO ==================== -->
+    <section id="tab-comparar" class="hidden space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)] font-semibold mr-1">Duelos rápidos:</span>
+          <button onclick="setCompare('1823','0603')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)] cursor-pointer font-semibold">Viseu vs. Coimbra</button>
+          <button onclick="setCompare('1823','1824')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)] cursor-pointer">Viseu vs. Vouzela</button>
+          <button onclick="setCompare('1106','1312')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)] cursor-pointer">Lisboa vs. Porto</button>
+          <button onclick="setCompare('0808','0402')" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)] cursor-pointer">Loulé vs. Bragança</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--chart-1);">Município A</label>
+            <select id="cmp-a" onchange="renderCompare()"
+                    class="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--chart-2);">Município B</label>
+            <select id="cmp-b" onchange="renderCompare()"
+                    class="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-semibold"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div id="cmp-bars" class="lg:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"></div>
+        <div class="lg:col-span-5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold m-0 mb-2">Evolução Comparada — Venda (€/m²) 2016–2025</h3>
+            <div id="cmp-chart" class="w-full overflow-x-auto"></div>
+          </div>
+          <div id="cmp-verdict" class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CUSTOS, INE & VIABILIDADE ==================== -->
+    <section id="tab-custos" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Custo Técnico Obra Nova (Ref. Paramétrica)</div>
+          <div class="text-2xl font-black tabular mt-1" style="color: var(--primary);">1.234 €/m²</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Sem IVA · BoQ estrutural + acabamentos + inst. + 26% estaleiro/ind.</div>
+        </div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Reabilitação Profunda / Energética</div>
+          <div class="text-2xl font-black tabular mt-1" style="color: var(--chart-2);">685 € / 322 € <span class="text-xs font-normal">/m²</span></div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Sem IVA · Referência paramétrica nacional 2026</div>
+        </div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">INE ICCHN — Último Mês Oficial</div>
+          <div id="ine-latest-val" class="text-2xl font-black tabular mt-1" style="color: var(--warning);">136,2</div>
+          <div id="ine-latest-sub" class="text-xs text-[var(--muted-foreground)] mt-1">Base 2021 = 100</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-bold m-0">INE ICCHN (2015–2026): Materiais vs. Mão-de-obra</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Base 2021 = 100 · Média Anual</span>
+          </div>
+          <div id="chart-ine" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="lg:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <h3 class="text-sm font-bold m-0">Simulador Rápido de Viabilidade por Concelho</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-[var(--muted-foreground)] mb-1">Município</label>
+              <select id="sim-mun" onchange="renderSim()"
+                      class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-[var(--muted-foreground)] mb-1">Tipo de Intervenção</label>
+              <select id="sim-tipo" onchange="renderSim()"
+                      class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                <option value="obra_nova">Obra Nova (1.234 €/m²)</option>
+                <option value="reab_profunda">Reabilitação Profunda (685 €/m²)</option>
+                <option value="reab_energetica">Reabilitação Energética (322 €/m²)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-[var(--muted-foreground)] mb-1">Área Bruta (m²): <span id="sim-area-lbl" class="font-bold text-[var(--foreground)]">120 m²</span></label>
+              <input id="sim-area" type="range" min="45" max="400" step="5" value="120" oninput="renderSim()" class="w-full" style="accent-color: var(--primary);" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[var(--muted-foreground)] mb-1">Regime de IVA</label>
+              <select id="sim-iva" onchange="renderSim()"
+                      class="w-full px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                <option value="23">IVA Normal (23%)</option>
+                <option value="6">IVA Reduzido ARU / Proposta (6%)</option>
+              </select>
+            </div>
+          </div>
+          <div id="sim-output" class="grid grid-cols-2 gap-2.5 pt-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ed-foot">
+    <div><strong>HabiStats PT</strong> · Fontes oficiais: INE (Estatísticas da Construção/Habitação &amp; ICCHN), Eurostat, Banco de Portugal (BPstat) e RNAL.</div>
+    <div class="flex gap-4">
+      <a href="https://tiagojoaor.github.io/" class="nav-link-ed">tiagojoaor.github.io</a>
+      <a href="https://github.com/TiagoJoaoR/habistats-pt" target="_blank" rel="noopener" class="nav-link-ed">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    const RAW_DATA = /*__DATA_START__*/{"years":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"muns":[["0101","Águeda","Centro","Região de Aveiro",50609.0,1250.0,1224.0,1251.0,1373.0,5.21,15014.0,24.0,37.5,6.32,16.4,89.0,0.23,41.5,12.6,132.0,42.0,0.67,7.9,5.9,52.0],["0102","Albergaria-a-Velha","Centro","Região de Aveiro",26340.0,1322.0,1350.0,1313.0,1459.0,5.55,15353.0,28.1,39.0,5.62,19.2,215.0,0.38,35.0,14.2,90.0,55.0,1.1,9.5,6.9,47.0],["0103","Anadia","Centro","Região de Aveiro",29156.0,856.0,1224.0,812.0,1222.0,5.22,14628.0,19.3,38.5,8.07,13.2,89.0,0.51,42.9,15.2,63.0,49.0,0.63,5.8,4.8,77.0],["0104","Arouca","Norte","Área Metropolitana do Porto",21472.0,1057.0,1486.0,967.0,1345.0,5.03,13822.0,26.8,39.3,5.94,18.3,-78.0,1.35,40.5,9.3,80.0,26.0,0.56,12.2,6.6,151.0],["0105","Aveiro","Centro","Região de Aveiro",91170.0,2343.0,3118.0,1987.0,2021.0,8.18,16877.0,45.2,52.4,4.68,30.8,1983.0,1.74,34.9,12.2,452.0,427.0,1.27,8.5,11.2,735.0],["0106","Castelo de Paiva","Norte","Tâmega e Sousa",15840.0,962.0,918.0,936.0,1346.0,3.51,12988.0,24.9,29.2,4.75,16.9,-173.0,1.28,31.7,12.4,26.0,19.0,0.39,13.9,6.1,98.0],["0107","Espinho","Norte","Área Metropolitana do Porto",32427.0,2703.0,3088.0,2333.0,2153.0,8.04,15134.0,57.3,57.4,4.05,39.1,1953.0,1.05,49.2,11.6,100.0,62.0,0.41,12.1,14.2,168.0],["0108","Estarreja","Centro","Região de Aveiro",27670.0,1296.0,1345.0,1287.0,1486.0,5.66,15139.0,25.8,40.4,6.34,17.6,210.0,0.24,38.9,13.9,51.0,43.0,0.9,9.8,6.4,31.0],["0109","Santa Maria da Feira","Norte","Área Metropolitana do Porto",142494.0,1636.0,1740.0,1606.0,1662.0,5.86,14881.0,32.5,42.5,5.3,22.2,605.0,0.17,47.2,8.5,296.0,314.0,1.12,11.7,8.0,108.0],["0110","Ílhavo","Centro","Região de Aveiro",43135.0,2188.0,2731.0,1984.0,1853.0,7.07,16025.0,38.8,47.6,4.97,26.4,1596.0,1.4,37.3,10.8,210.0,204.0,1.08,9.1,9.6,316.0],["0111","Mealhada","Centro","Região de Coimbra",19905.0,1133.0,1434.0,1047.0,1307.0,4.97,15869.0,22.6,33.8,6.06,15.4,299.0,0.34,45.8,12.9,50.0,21.0,0.66,5.0,5.6,35.0],["0112","Murtosa","Centro","Região de Aveiro",10363.0,1355.0,1659.0,1316.0,1341.0,5.17,14103.0,28.9,39.6,5.55,19.7,524.0,1.52,28.8,4.9,31.0,22.0,1.0,10.3,7.1,119.0],["0113","Oliveira de Azeméis","Norte","Área Metropolitana do Porto",69800.0,1333.0,1431.0,1302.0,1409.0,4.88,15266.0,26.5,34.5,5.27,18.1,296.0,0.11,49.1,11.9,91.0,93.0,0.66,9.4,6.5,34.0],["0114","Oliveira do Bairro","Centro","Região de Aveiro",25564.0,1337.0,1343.0,1330.0,1404.0,5.33,15141.0,27.2,38.0,5.66,18.5,208.0,0.14,47.6,13.4,40.0,32.0,0.34,8.1,6.7,16.0],["0115","Ovar","Centro","Região de Aveiro",57925.0,1713.0,1832.0,1696.0,1873.0,6.19,15626.0,35.3,42.8,4.9,24.1,697.0,1.19,40.3,10.8,253.0,98.0,0.65,12.1,8.7,341.0],["0116","São João da Madeira","Norte","Área Metropolitana do Porto",24002.0,1678.0,2049.0,1535.0,1723.0,6.38,14750.0,31.8,46.7,5.94,21.7,914.0,0.17,37.4,11.9,15.0,131.0,3.74,9.2,7.9,18.0],["0117","Sever do Vouga","Centro","Região de Aveiro",11780.0,769.0,null,688.0,982.0,3.85,14601.0,17.5,28.5,6.57,12.0,-366.0,0.96,34.4,17.6,21.0,4.0,1.33,6.5,4.3,68.0],["0118","Vagos","Centro","Região de Aveiro",25360.0,1684.0,2201.0,1567.0,1605.0,5.97,14307.0,35.6,45.1,5.12,24.3,1066.0,0.54,46.1,5.5,171.0,69.0,0.79,8.3,8.8,72.0],["0119","Vale de Cambra","Norte","Área Metropolitana do Porto",22085.0,1250.0,1365.0,1250.0,1261.0,4.65,15445.0,26.0,32.5,5.07,17.7,115.0,0.55,36.6,8.1,59.0,48.0,0.98,7.6,6.4,66.0],["0201","Aljustrel","Alentejo","Baixo Alentejo",9287.0,833.0,null,811.0,1149.0,5.56,16103.0,14.0,37.3,10.78,9.5,-302.0,0.36,36.2,15.7,5.0,11.0,1.38,8.8,3.5,21.0],["0202","Almodôvar","Alentejo","Baixo Alentejo",7034.0,950.0,null,880.0,null,4.88,14305.0,15.7,36.8,9.48,10.7,-185.0,0.54,31.8,13.8,12.0,13.0,0.87,11.2,3.9,30.0],["0203","Alvito","Alentejo","Baixo Alentejo",2328.0,920.0,null,905.0,null,null,null,null,null,null,null,-215.0,1.43,59.6,18.8,4.0,2.0,2.0,9.5,null,25.0],["0204","Barrancos","Alentejo","Baixo Alentejo",1421.0,499.0,null,499.0,null,null,null,null,null,null,null,-636.0,0.39,27.5,8.3,0.0,0.0,0.0,9.8,null,5.0],["0205","Beja","Alentejo","Baixo Alentejo",39617.0,1195.0,1446.0,1186.0,1427.0,6.15,14730.0,23.1,45.1,7.89,15.8,311.0,0.52,31.7,11.0,17.0,31.0,1.35,9.5,5.7,104.0],["0206","Castro Verde","Alentejo","Baixo Alentejo",7100.0,810.0,null,785.0,null,5.0,17522.0,17.0,33.9,11.67,11.6,-325.0,0.66,40.1,13.3,15.0,13.0,0.77,8.9,4.2,32.0],["0207","Cuba","Alentejo","Baixo Alentejo",4676.0,657.0,null,615.0,null,null,14273.0,16.4,null,null,11.2,-478.0,0.85,18.5,19.5,12.0,4.0,2.0,9.5,4.0,25.0],["0208","Ferreira do Alentejo","Alentejo","Baixo Alentejo",9500.0,776.0,null,714.0,null,4.29,11684.0,16.8,39.6,9.55,11.5,-359.0,0.34,19.5,16.4,3.0,6.0,0.6,9.6,4.2,18.0],["0209","Mértola","Alentejo","Baixo Alentejo",5995.0,704.0,null,667.0,null,null,13350.0,13.6,null,null,9.3,-431.0,1.33,22.0,18.5,10.0,13.0,1.18,11.9,3.4,115.0],["0210","Moura","Alentejo","Baixo Alentejo",13632.0,686.0,null,685.0,1090.0,4.0,13403.0,14.5,32.2,8.97,9.9,-449.0,0.4,29.2,11.9,10.0,5.0,0.22,12.5,3.6,41.0],["0211","Odemira","Alentejo","Alentejo Litoral",44492.0,1708.0,2023.0,1696.0,2346.0,6.17,10479.0,47.9,63.6,5.37,32.7,888.0,4.0,27.7,16.4,77.0,43.0,1.96,11.4,11.8,884.0],["0212","Ourique","Alentejo","Baixo Alentejo",5108.0,911.0,null,928.0,null,null,13724.0,15.9,null,null,10.9,-224.0,1.26,25.0,16.6,3.0,1.0,0.5,8.8,3.9,54.0],["0213","Serpa","Alentejo","Baixo Alentejo",14526.0,691.0,null,694.0,905.0,null,13204.0,18.7,null,null,12.7,-444.0,0.46,18.6,8.0,10.0,6.0,0.6,10.0,4.6,48.0],["0214","Vidigueira","Alentejo","Baixo Alentejo",5535.0,700.0,null,674.0,null,null,13873.0,15.1,null,null,10.3,-435.0,1.17,33.9,16.2,2.0,1.0,0.17,12.0,3.7,45.0],["0301","Amares","Norte","Cávado",19661.0,1392.0,1444.0,1373.0,1516.0,4.47,14076.0,28.9,34.3,4.8,19.7,309.0,1.16,28.3,4.6,146.0,43.0,0.61,9.4,7.2,117.0],["0302","Barcelos","Norte","Cávado",122066.0,1571.0,1809.0,1477.0,1689.0,5.42,14144.0,34.7,41.4,4.83,23.7,674.0,0.32,32.8,9.4,1078.0,381.0,0.71,12.8,8.6,161.0],["0303","Braga","Norte","Cávado",212508.0,1996.0,2247.0,1920.0,1969.0,7.69,16339.0,37.2,50.8,5.52,25.4,1112.0,0.82,32.0,12.6,931.0,1011.0,0.94,10.1,9.2,729.0],["0304","Cabeceiras de Basto","Norte","Ave",15478.0,880.0,1040.0,846.0,1217.0,4.23,12659.0,21.6,36.1,6.77,14.7,-255.0,1.52,34.8,8.0,103.0,42.0,0.78,12.1,5.3,149.0],["0305","Celorico de Basto","Norte","Tâmega e Sousa",16272.0,813.0,1181.0,766.0,1171.0,3.58,12226.0,19.9,31.6,6.42,13.6,-322.0,1.54,46.1,13.4,81.0,98.0,0.99,9.6,4.9,168.0],["0306","Esposende","Norte","Cávado",38838.0,2118.0,2520.0,1978.0,1886.0,7.37,14736.0,49.1,54.0,4.45,33.5,1385.0,2.19,32.1,6.2,123.0,90.0,0.5,9.6,12.1,482.0],["0307","Fafe","Norte","Ave",50198.0,1263.0,1291.0,1242.0,1402.0,4.12,13332.0,29.4,33.4,4.59,20.1,156.0,0.23,31.4,10.8,179.0,149.0,1.14,10.0,7.3,60.0],["0308","Guimarães","Norte","Ave",165235.0,1607.0,1695.0,1569.0,1727.0,5.75,14895.0,33.2,41.7,5.08,22.6,560.0,0.49,32.9,9.2,739.0,667.0,0.72,12.6,8.2,342.0],["0309","Póvoa de Lanhoso","Norte","Ave",22575.0,1308.0,1306.0,1312.0,1429.0,4.68,13401.0,27.1,37.7,5.63,18.5,171.0,0.75,46.2,7.6,46.0,0.0,0.0,9.6,6.7,94.0],["0310","Terras de Bouro","Norte","Cávado",6358.0,1042.0,1399.0,945.0,null,null,12889.0,21.6,null,null,14.7,264.0,10.84,51.9,9.5,26.0,8.0,0.8,11.0,5.3,527.0],["0311","Vieira do Minho","Norte","Ave",11640.0,1070.0,1298.0,904.0,1306.0,3.91,12749.0,19.1,36.3,8.32,13.0,163.0,4.75,35.8,8.4,72.0,29.0,0.97,11.2,4.7,380.0],["0312","Vila Nova de Famalicão","Norte","Ave",143226.0,1747.0,1827.0,1688.0,1717.0,5.71,15471.0,33.0,39.9,4.89,22.5,692.0,0.34,33.9,9.2,588.0,475.0,0.71,11.1,8.2,196.0],["0313","Vila Verde","Norte","Cávado",49390.0,1456.0,1481.0,1434.0,1488.0,5.0,13408.0,33.1,40.3,4.92,22.6,346.0,0.34,31.8,7.9,423.0,177.0,0.89,10.9,8.2,82.0],["0314","Vizela","Norte","Ave",25374.0,1423.0,1454.0,1386.0,1561.0,4.83,14473.0,27.4,36.0,5.32,18.7,319.0,0.19,29.6,8.0,271.0,84.0,1.17,14.8,6.8,19.0],["0401","Alfândega da Fé","Norte","Terras de Trás-os-Montes",4232.0,418.0,null,408.0,null,null,12921.0,11.8,null,null,8.0,-717.0,0.72,33.9,12.8,7.0,5.0,1.67,7.3,2.9,28.0],["0402","Bragança","Norte","Terras de Trás-os-Montes",38371.0,1134.0,1371.0,1036.0,1189.0,3.23,15179.0,22.4,23.0,4.16,15.3,236.0,1.06,27.0,6.4,131.0,137.0,1.32,5.9,5.5,273.0],["0403","Carrazeda de Ansiães","Norte","Douro",5256.0,308.0,null,300.0,null,null,12390.0,13.2,null,null,9.0,-827.0,0.54,57.8,7.1,19.0,4.0,0.57,9.2,3.2,29.0],["0404","Freixo de Espada à Cinta","Norte","Douro",2970.0,271.0,null,271.0,null,null,13001.0,10.2,null,null,7.0,-864.0,0.9,33.2,3.0,0.0,0.0,0.0,6.5,2.5,29.0],["0405","Macedo de Cavaleiros","Norte","Terras de Trás-os-Montes",13873.0,797.0,950.0,759.0,886.0,3.07,12700.0,17.9,26.1,5.9,12.2,-185.0,0.68,49.0,12.2,34.0,21.0,0.7,6.9,4.4,80.0],["0406","Miranda do Douro","Norte","Terras de Trás-os-Montes",6111.0,547.0,null,485.0,null,2.97,14180.0,12.1,22.6,7.57,8.3,-588.0,0.38,27.3,9.2,25.0,7.0,0.5,4.4,3.0,22.0],["0407","Mirandela","Norte","Terras de Trás-os-Montes",21776.0,973.0,1228.0,857.0,1149.0,2.78,13837.0,21.2,21.7,4.14,14.5,93.0,0.23,42.9,9.8,96.0,62.0,1.26,7.4,5.2,36.0],["0408","Mogadouro","Norte","Terras de Trás-os-Montes",8047.0,342.0,null,287.0,null,2.78,13074.0,10.9,25.4,9.53,7.4,-793.0,0.77,44.6,9.3,13.0,16.0,0.76,4.9,2.7,56.0],["0409","Torre de Moncorvo","Norte","Douro",6472.0,338.0,null,328.0,null,null,12786.0,8.9,null,null,6.1,-797.0,1.01,18.5,14.5,4.0,5.0,1.67,5.3,2.2,74.0],["0410","Vila Flor","Norte","Terras de Trás-os-Montes",5787.0,476.0,null,476.0,null,2.5,12823.0,10.9,21.1,7.83,7.4,-659.0,0.32,48.7,13.9,3.0,1.0,0.25,9.2,2.7,17.0],["0411","Vimioso","Norte","Terras de Trás-os-Montes",3722.0,430.0,null,375.0,null,null,12600.0,9.1,null,null,6.2,-705.0,0.53,29.8,7.2,3.0,1.0,0.14,4.1,2.3,25.0],["0412","Vinhais","Norte","Terras de Trás-os-Montes",7223.0,323.0,null,299.0,null,null,12509.0,11.4,null,null,7.8,-812.0,0.54,35.9,3.2,7.0,11.0,1.0,6.2,2.8,39.0],["0501","Belmonte","Centro","Beiras e Serra da Estrela",6146.0,619.0,null,579.0,null,3.22,13695.0,14.8,25.4,6.95,10.1,-516.0,1.0,33.0,13.7,4.0,5.0,2.5,6.5,3.6,51.0],["0502","Castelo Branco","Centro","Beira Baixa",58066.0,966.0,1421.0,926.0,1142.0,4.54,15406.0,17.6,31.8,7.33,12.0,286.0,0.22,35.9,10.2,140.0,156.0,1.46,4.8,4.3,86.0],["0503","Covilhã","Centro","Beiras e Serra da Estrela",50973.0,1114.0,1547.0,979.0,1277.0,5.0,14352.0,22.1,37.6,6.9,15.1,412.0,0.83,43.6,14.8,251.0,220.0,1.07,6.3,5.5,296.0],["0504","Fundão","Centro","Beiras e Serra da Estrela",27708.0,774.0,1465.0,646.0,1080.0,4.5,14083.0,19.2,34.5,7.28,13.1,330.0,0.74,45.8,15.7,151.0,36.0,0.82,6.6,4.7,166.0],["0505","Idanha-a-Nova","Centro","Beira Baixa",8400.0,412.0,null,392.0,null,null,12992.0,7.7,null,null,5.2,-723.0,0.63,32.8,9.5,30.0,25.0,0.59,6.2,1.9,78.0],["0506","Oleiros","Centro","Beira Baixa",4506.0,487.0,null,480.0,null,null,12974.0,12.9,null,null,8.8,-648.0,0.52,41.8,6.5,5.0,4.0,4.0,4.2,3.2,26.0],["0507","Penamacor","Centro","Beira Baixa",4342.0,408.0,null,417.0,null,null,13284.0,8.2,null,null,5.6,-727.0,0.76,29.4,12.4,2.0,1.0,1.0,5.0,2.0,52.0],["0508","Proença-a-Nova","Centro","Beira Baixa",6956.0,569.0,null,500.0,null,4.26,13705.0,16.7,33.6,8.15,11.4,-566.0,1.06,46.0,7.5,8.0,3.0,0.6,4.5,4.1,69.0],["0509","Sertã","Centro","Beira Baixa",15064.0,852.0,1203.0,816.0,1045.0,4.17,13071.0,23.9,34.5,5.84,16.3,-283.0,0.56,43.0,9.7,41.0,12.0,0.38,5.5,5.9,67.0],["0510","Vila de Rei","Centro","Beira Baixa",3238.0,609.0,null,631.0,null,null,14146.0,11.2,null,null,7.6,-526.0,1.25,27.2,7.6,21.0,11.0,0.85,4.4,2.8,38.0],["0511","Vila Velha de Ródão","Centro","Beira Baixa",3386.0,446.0,null,389.0,null,null,15588.0,7.6,null,null,5.2,-689.0,0.4,20.6,6.6,3.0,2.0,0.5,3.6,1.9,14.0],["0601","Arganil","Centro","Região de Coimbra",11429.0,680.0,685.0,674.0,904.0,4.66,13530.0,15.0,37.2,10.04,10.2,-450.0,1.52,40.8,11.5,15.0,14.0,2.8,5.8,3.7,165.0],["0602","Cantanhede","Centro","Região de Coimbra",35728.0,1108.0,1483.0,990.0,1229.0,4.76,14415.0,25.3,35.7,5.71,17.2,348.0,0.15,39.0,14.1,190.0,106.0,1.0,6.1,6.2,32.0],["0603","Coimbra","Centro","Região de Coimbra",156396.0,2095.0,2914.0,1950.0,2008.0,7.76,17936.0,36.4,46.7,5.2,24.8,1779.0,0.58,45.4,14.8,1161.0,525.0,0.86,7.0,9.0,477.0],["0604","Condeixa-a-Nova","Centro","Região de Coimbra",17681.0,1524.0,1959.0,1383.0,1529.0,5.51,18187.0,27.4,32.7,4.84,18.7,824.0,0.41,45.8,17.7,98.0,49.0,1.2,4.6,6.8,34.0],["0605","Figueira da Foz","Centro","Região de Coimbra",65598.0,1718.0,2063.0,1649.0,1767.0,7.14,16118.0,34.7,47.8,5.59,23.6,928.0,1.23,46.4,12.0,297.0,138.0,0.93,8.2,8.6,541.0],["0606","Góis","Centro","Região de Coimbra",3815.0,614.0,null,614.0,null,null,13598.0,12.1,null,null,8.3,-521.0,1.31,36.7,12.3,2.0,0.0,0.0,5.2,3.0,66.0],["0607","Lousã","Centro","Região de Coimbra",18070.0,1333.0,1399.0,1333.0,1301.0,4.78,15659.0,23.5,33.0,5.67,16.1,264.0,1.68,48.9,19.6,52.0,26.0,0.84,6.0,5.8,176.0],["0608","Mira","Centro","Região de Coimbra",12646.0,1472.0,1620.0,1439.0,null,4.58,14194.0,34.5,34.9,4.09,23.5,485.0,1.63,44.8,12.9,63.0,56.0,1.33,6.5,8.5,144.0],["0609","Miranda do Corvo","Centro","Região de Coimbra",12282.0,887.0,1005.0,783.0,1105.0,5.22,15046.0,17.8,37.5,8.55,12.1,-130.0,1.1,55.1,20.2,16.0,10.0,1.0,5.8,4.4,80.0],["0610","Montemor-o-Velho","Centro","Região de Coimbra",25236.0,1109.0,1402.0,1000.0,1350.0,4.98,16281.0,21.4,33.0,6.26,14.6,267.0,0.29,47.5,16.9,40.0,14.0,0.58,7.6,5.3,38.0],["0611","Oliveira do Hospital","Centro","Região de Coimbra",20036.0,729.0,647.0,733.0,919.0,3.81,13707.0,18.1,30.0,6.7,12.4,-488.0,0.92,32.6,13.6,9.0,22.0,0.73,6.8,4.5,128.0],["0612","Pampilhosa da Serra","Centro","Região de Coimbra",3309.0,324.0,null,318.0,null,null,14013.0,7.1,null,null,4.9,-811.0,0.64,24.3,8.2,1.0,0.0,0.0,3.5,1.8,36.0],["0613","Penacova","Centro","Região de Coimbra",13132.0,594.0,null,591.0,894.0,3.72,14361.0,15.0,28.0,7.57,10.2,-541.0,0.93,35.6,11.8,17.0,14.0,0.7,4.4,3.7,78.0],["0614","Penela","Centro","Região de Coimbra",5682.0,759.0,null,709.0,null,null,13530.0,22.3,null,null,15.2,-376.0,1.38,68.2,31.8,19.0,11.0,0.85,5.5,5.5,60.0],["0615","Soure","Centro","Região de Coimbra",17483.0,852.0,null,794.0,1224.0,4.41,15963.0,16.5,29.8,7.32,11.3,-283.0,0.25,50.2,17.8,18.0,6.0,0.25,4.7,4.1,28.0],["0616","Tábua","Centro","Região de Coimbra",11650.0,751.0,844.0,746.0,null,3.85,13019.0,17.0,31.9,7.62,11.6,-291.0,0.97,47.6,11.9,14.0,16.0,1.6,8.0,4.2,84.0],["0617","Vila Nova de Poiares","Centro","Região de Coimbra",7439.0,945.0,1026.0,914.0,null,3.77,13967.0,18.6,29.1,6.34,12.7,-109.0,0.47,41.7,14.2,8.0,2.0,0.13,5.7,4.6,21.0],["0701","Alandroal","Alentejo","Alentejo Central",4996.0,717.0,null,714.0,null,null,13811.0,18.8,null,null,12.8,-418.0,1.27,13.9,11.2,3.0,3.0,1.0,9.6,4.6,56.0],["0702","Arraiolos","Alentejo","Alentejo Central",6828.0,1195.0,null,1151.0,null,4.2,15567.0,19.2,29.1,6.15,13.1,60.0,1.09,22.7,14.0,12.0,0.0,0.0,7.3,4.7,52.0],["0703","Borba","Alentejo","Alentejo Central",6578.0,818.0,null,773.0,null,3.11,14797.0,16.2,22.7,5.68,11.0,-317.0,0.69,20.4,15.2,3.0,3.0,1.0,8.7,4.0,29.0],["0704","Estremoz","Alentejo","Alentejo Central",12852.0,846.0,835.0,843.0,1243.0,4.25,14945.0,19.7,30.7,6.31,13.4,-289.0,0.8,37.2,18.8,8.0,8.0,8.0,8.2,4.9,75.0],["0705","Évora","Alentejo","Alentejo Central",58614.0,2140.0,1893.0,2159.0,2213.0,7.31,16923.0,40.5,46.6,4.66,27.6,758.0,1.53,27.1,12.4,52.0,41.0,0.59,9.1,10.0,456.0],["0706","Montemor-o-Novo","Alentejo","Alentejo Central",16592.0,1429.0,1589.0,1418.0,1632.0,5.0,14798.0,28.1,36.5,5.26,19.1,454.0,1.0,30.3,12.1,37.0,10.0,0.56,8.5,6.9,104.0],["0707","Mora","Alentejo","Alentejo Central",4151.0,994.0,null,970.0,null,null,14999.0,20.2,null,null,13.8,-141.0,0.73,21.5,23.9,1.0,3.0,0.6,6.6,5.0,28.0],["0708","Mourão","Alentejo","Alentejo Central",2512.0,585.0,null,736.0,null,null,null,null,null,null,null,-550.0,3.82,19.5,12.4,7.0,1.0,0.67,8.7,null,73.0],["0709","Portel","Alentejo","Alentejo Central",5715.0,785.0,null,802.0,null,null,13526.0,13.7,null,null,9.3,-350.0,1.3,15.7,18.7,7.0,8.0,0.89,10.5,3.4,55.0],["0710","Redondo","Alentejo","Alentejo Central",6462.0,899.0,null,881.0,null,5.08,13815.0,18.2,39.7,8.81,12.4,-236.0,1.38,20.7,12.0,12.0,7.0,0.78,8.4,4.5,63.0],["0711","Reguengos de Monsaraz","Alentejo","Alentejo Central",10598.0,1094.0,967.0,1118.0,1382.0,4.14,14690.0,21.5,30.4,5.72,14.7,-41.0,4.31,23.9,6.8,70.0,14.0,1.56,8.1,5.3,284.0],["0712","Vendas Novas","Alentejo","Alentejo Central",12830.0,1533.0,null,1454.0,1888.0,5.64,14801.0,32.2,41.1,5.17,22.0,398.0,0.31,32.8,15.5,17.0,15.0,0.79,8.2,8.0,20.0],["0713","Viana do Alentejo","Alentejo","Alentejo Central",5573.0,903.0,null,899.0,null,null,14880.0,17.4,null,null,11.9,-232.0,0.53,17.0,16.7,4.0,2.0,0.33,8.9,4.3,19.0],["0714","Vila Viçosa","Alentejo","Alentejo Central",7385.0,825.0,null,804.0,null,3.6,15483.0,13.8,25.1,7.35,9.4,-310.0,0.83,14.4,13.3,7.0,11.0,2.2,9.1,3.4,40.0],["0801","Albufeira","Algarve","Algarve",63430.0,3285.0,3469.0,3266.0,3099.0,10.31,12296.0,87.1,90.6,4.21,59.4,2334.0,23.22,23.6,12.6,53.0,148.0,1.11,22.0,21.5,10469.0],["0802","Alcoutim","Algarve","Algarve",2472.0,951.0,null,917.0,null,null,null,null,null,null,null,-184.0,1.47,46.3,12.9,2.0,3.0,1.5,8.5,null,53.0],["0803","Aljezur","Algarve","Algarve",7488.0,3288.0,3026.0,3252.0,null,7.56,11847.0,94.1,68.9,2.97,64.1,2153.0,23.53,26.4,11.1,22.0,3.0,0.07,8.9,23.2,1398.0],["0804","Castro Marim","Algarve","Algarve",7552.0,2406.0,2670.0,2352.0,3082.0,7.51,13130.0,57.6,61.8,4.34,39.3,1535.0,5.95,20.4,8.5,19.0,14.0,0.7,12.5,14.2,506.0],["0805","Faro","Algarve","Algarve",80286.0,2985.0,3730.0,2743.0,2847.0,8.33,14426.0,63.2,62.4,3.99,43.1,2595.0,3.32,32.7,15.4,77.0,40.0,0.36,12.4,15.6,1284.0],["0806","Lagoa","Algarve","Algarve",28509.0,3107.0,3124.0,3099.0,2934.0,8.75,13501.0,74.5,70.0,3.8,50.8,1989.0,15.45,23.9,8.9,132.0,58.0,0.52,13.4,18.4,3261.0],["0807","Lagos","Algarve","Algarve",40804.0,3801.0,4067.0,3692.0,3179.0,10.11,13063.0,96.3,83.6,3.51,65.6,2932.0,17.27,23.0,12.1,210.0,254.0,1.09,13.8,23.8,4823.0],["0808","Loulé","Algarve","Algarve",94274.0,3993.0,5223.0,3793.0,3378.0,10.81,13311.0,91.2,87.7,3.89,62.2,4088.0,10.97,26.3,14.2,154.0,361.0,1.18,16.7,22.5,7359.0],["0809","Monchique","Algarve","Algarve",5608.0,1636.0,null,1636.0,null,4.29,12491.0,36.5,38.8,4.87,24.9,501.0,2.2,36.7,21.2,6.0,3.0,1.5,9.2,9.0,103.0],["0810","Olhão","Algarve","Algarve",48686.0,2614.0,3335.0,2482.0,2497.0,8.09,13603.0,60.2,64.2,4.31,41.1,2200.0,6.19,26.8,14.2,167.0,85.0,0.64,15.2,14.9,1664.0],["0811","Portimão","Algarve","Algarve",77948.0,2953.0,3124.0,2931.0,2858.0,10.42,13085.0,71.8,86.0,4.85,48.9,1989.0,11.45,29.6,11.3,594.0,83.0,0.43,15.0,17.7,5644.0],["0812","São Brás de Alportel","Algarve","Algarve",12278.0,2301.0,2299.0,2301.0,2252.0,6.03,14476.0,50.2,45.0,3.62,34.3,1164.0,2.52,45.0,10.6,30.0,28.0,0.9,9.1,12.4,173.0],["0813","Silves","Algarve","Algarve",45728.0,2746.0,2933.0,2703.0,2737.0,8.59,13157.0,68.2,70.5,4.18,46.5,1798.0,8.2,37.8,13.2,57.0,86.0,0.62,12.9,16.9,2747.0],["0814","Tavira","Algarve","Algarve",33082.0,3103.0,3285.0,3028.0,2777.0,9.61,12589.0,82.5,82.4,4.04,56.3,2150.0,11.74,39.6,14.2,83.0,85.0,0.5,11.4,20.4,3006.0],["0815","Vila do Bispo","Algarve","Algarve",7042.0,3189.0,2784.0,3241.0,2657.0,8.02,12271.0,90.0,70.6,3.18,61.3,1649.0,19.66,22.5,13.3,40.0,33.0,0.21,11.8,22.2,1167.0],["0816","Vila Real de Santo António","Algarve","Algarve",22374.0,2914.0,3390.0,2818.0,2648.0,8.91,13219.0,70.2,72.8,4.2,47.9,2255.0,6.12,25.8,16.7,165.0,113.0,1.06,13.9,17.4,1269.0],["0901","Aguiar da Beira","Centro","Viseu Dão Lafões",4855.0,410.0,null,408.0,1230.0,null,13275.0,12.0,null,null,8.2,-725.0,0.34,26.3,16.7,9.0,4.0,0.5,4.4,3.0,17.0],["0902","Almeida","Centro","Beiras e Serra da Estrela",5571.0,321.0,null,283.0,null,null,14439.0,8.4,null,null,5.8,-814.0,0.52,29.1,6.9,10.0,5.0,0.71,4.8,2.1,35.0],["0903","Celorico da Beira","Centro","Beiras e Serra da Estrela",6552.0,494.0,null,465.0,null,null,13561.0,9.8,null,null,6.6,-641.0,0.52,38.0,19.1,6.0,5.0,1.67,6.9,2.4,33.0],["0904","Figueira de Castelo Rodrigo","Centro","Beiras e Serra da Estrela",4880.0,263.0,null,250.0,null,null,13079.0,6.7,null,null,4.6,-872.0,0.55,37.5,16.9,4.0,7.0,2.33,6.7,1.6,30.0],["0905","Fornos de Algodres","Centro","Beiras e Serra da Estrela",4157.0,464.0,null,437.0,null,null,13134.0,8.1,null,null,5.5,-671.0,0.98,24.7,14.8,1.0,0.0,0.0,6.0,2.0,39.0],["0906","Gouveia","Centro","Beiras e Serra da Estrela",11973.0,500.0,null,469.0,729.0,2.99,13670.0,11.1,23.6,8.58,7.6,-635.0,0.92,25.9,18.3,45.0,5.0,0.46,5.1,2.8,103.0],["0907","Guarda","Centro","Beiras e Serra da Estrela",40754.0,950.0,950.0,951.0,1191.0,4.17,16769.0,18.1,26.9,5.99,12.4,-185.0,0.39,30.3,11.7,70.0,27.0,0.56,6.7,4.5,110.0],["0908","Manteigas","Centro","Beiras e Serra da Estrela",2979.0,397.0,null,378.0,null,null,13558.0,10.4,null,null,7.1,-738.0,2.51,41.6,7.4,5.0,3.0,0.0,5.0,2.6,69.0],["0909","Mêda","Centro","Beiras e Serra da Estrela",4382.0,411.0,null,359.0,null,null,12833.0,11.8,null,null,8.1,-724.0,0.47,47.9,15.2,9.0,4.0,0.57,5.6,2.9,24.0],["0910","Pinhel","Centro","Beiras e Serra da Estrela",8030.0,476.0,null,476.0,null,null,13214.0,9.9,null,null,6.8,-659.0,0.31,33.1,17.9,9.0,11.0,1.1,6.9,2.5,25.0],["0911","Sabugal","Centro","Beiras e Serra da Estrela",9401.0,402.0,null,401.0,null,3.52,13753.0,7.7,27.6,14.62,5.2,-733.0,0.47,28.7,7.8,7.0,2.0,0.22,5.0,1.9,74.0],["0912","Seia","Centro","Beiras e Serra da Estrela",21694.0,699.0,929.0,666.0,1039.0,3.85,13759.0,13.7,30.2,8.94,9.3,-206.0,1.78,34.0,15.9,27.0,9.0,0.47,5.9,3.4,314.0],["0913","Trancoso","Centro","Beiras e Serra da Estrela",8067.0,469.0,null,448.0,null,2.41,13330.0,11.4,21.1,8.1,7.8,-666.0,0.56,50.3,18.4,5.0,6.0,1.2,6.3,2.8,48.0],["0914","Vila Nova de Foz Côa","Norte","Douro",5860.0,467.0,null,429.0,null,2.57,13019.0,11.6,21.3,7.45,7.9,-668.0,0.8,34.2,10.0,0.0,0.0,0.0,6.7,2.9,52.0],["1001","Alcobaça","Oeste e Vale do Tejo","Oeste",60681.0,1750.0,2144.0,1639.0,1643.0,6.2,14481.0,33.7,46.2,5.56,23.0,1009.0,2.87,30.4,14.7,345.0,154.0,0.66,8.0,8.3,1016.0],["1002","Alvaiázere","Centro","Região de Leiria",6364.0,644.0,null,605.0,null,3.1,13092.0,15.9,27.7,7.22,10.9,-491.0,1.1,40.8,13.9,11.0,6.0,1.2,5.2,3.9,63.0],["1003","Ansião","Centro","Região de Leiria",12242.0,701.0,779.0,663.0,null,3.65,13862.0,14.8,28.4,7.79,10.1,-356.0,1.08,39.8,16.5,26.0,15.0,0.43,5.0,3.6,92.0],["1004","Batalha","Centro","Região de Leiria",17002.0,1366.0,1667.0,1206.0,1382.0,6.05,15626.0,22.1,41.8,7.64,15.1,532.0,0.87,44.8,14.2,83.0,69.0,1.03,6.0,5.5,74.0],["1005","Bombarral","Oeste e Vale do Tejo","Oeste",14292.0,1548.0,1620.0,1516.0,1604.0,5.8,13855.0,34.5,45.2,5.31,23.5,485.0,1.03,40.5,17.3,49.0,39.0,0.85,8.6,8.5,83.0],["1006","Caldas da Rainha","Oeste e Vale do Tejo","Oeste",58841.0,1962.0,2250.0,1892.0,1915.0,7.04,14168.0,42.7,53.7,5.08,29.1,1115.0,2.17,41.4,15.8,378.0,261.0,0.98,8.5,10.6,684.0],["1007","Castanheira de Pêra","Centro","Região de Leiria",2744.0,659.0,null,612.0,null,null,12893.0,12.2,null,null,8.3,-476.0,2.05,41.0,12.5,3.0,2.0,0.4,4.8,3.0,55.0],["1008","Figueiró dos Vinhos","Centro","Região de Leiria",5412.0,639.0,null,699.0,null,null,13297.0,16.3,null,null,11.1,-496.0,1.1,45.8,17.1,9.0,1.0,1.0,6.0,4.0,54.0],["1009","Leiria","Centro","Região de Leiria",145241.0,1814.0,2092.0,1705.0,1635.0,6.42,16366.0,33.1,42.4,5.18,22.6,957.0,0.36,29.0,12.9,1129.0,614.0,1.05,6.7,8.2,252.0],["1010","Marinha Grande","Centro","Região de Leiria",45502.0,1435.0,1559.0,1427.0,1498.0,5.68,15760.0,27.4,38.9,5.75,18.7,424.0,0.79,27.7,16.0,47.0,74.0,1.1,6.6,6.8,173.0],["1011","Nazaré","Oeste e Vale do Tejo","Oeste",17080.0,2332.0,2905.0,2237.0,2211.0,7.86,13791.0,67.6,61.5,3.69,46.1,1770.0,9.97,39.9,12.3,112.0,117.0,1.54,11.1,16.7,1369.0],["1012","Óbidos","Oeste e Vale do Tejo","Oeste",13822.0,2160.0,2571.0,2048.0,1820.0,6.61,14402.0,48.4,49.6,4.14,33.0,1436.0,7.42,24.3,13.3,82.0,45.0,0.62,8.2,12.0,684.0],["1013","Pedrógão Grande","Centro","Região de Leiria",3754.0,616.0,null,612.0,null,null,12989.0,16.3,null,null,11.1,-519.0,0.9,33.7,11.1,3.0,2.0,1.0,6.8,4.0,32.0],["1014","Peniche","Oeste e Vale do Tejo","Oeste",30217.0,2082.0,2130.0,2071.0,1939.0,6.64,13970.0,47.2,51.3,4.4,32.2,995.0,6.24,27.4,9.2,231.0,101.0,0.88,11.1,11.7,1343.0],["1015","Pombal","Centro","Região de Leiria",54750.0,1136.0,1396.0,1053.0,1340.0,4.76,15003.0,25.0,34.3,5.54,17.1,261.0,0.47,30.1,14.9,233.0,152.0,0.81,5.4,6.2,158.0],["1016","Porto de Mós","Centro","Região de Leiria",24933.0,1156.0,1102.0,1189.0,1276.0,4.22,15071.0,20.1,30.2,6.08,13.7,-33.0,0.88,39.2,12.0,83.0,22.0,0.81,7.0,5.0,116.0],["1101","Alenquer","Oeste e Vale do Tejo","Oeste",50464.0,1798.0,1437.0,1826.0,2129.0,7.82,15416.0,36.2,54.8,6.12,24.7,302.0,0.55,32.5,16.9,69.0,65.0,1.05,11.0,9.0,129.0],["1102","Arruda dos Vinhos","Oeste e Vale do Tejo","Oeste",16004.0,2070.0,2502.0,1982.0,2238.0,6.75,17141.0,37.8,42.5,4.55,25.8,1367.0,0.16,32.4,14.8,57.0,67.0,1.16,10.1,9.3,11.0],["1103","Azambuja","Oeste e Vale do Tejo","Lezíria do Tejo",22660.0,1650.0,2021.0,1586.0,1982.0,6.24,15207.0,31.8,44.3,5.63,21.7,886.0,0.32,39.7,16.5,20.0,22.0,0.96,11.4,7.9,38.0],["1104","Cadaval","Oeste e Vale do Tejo","Oeste",14159.0,1398.0,1400.0,1398.0,1667.0,4.9,14098.0,27.9,37.5,5.44,19.0,265.0,0.6,28.2,9.5,63.0,41.0,1.37,7.0,6.9,53.0],["1105","Cascais","Grande Lisboa","Grande Lisboa",243448.0,4550.0,5121.0,4468.0,4028.0,15.31,17017.0,86.8,97.2,4.53,59.2,3986.0,1.68,34.0,12.6,575.0,587.0,0.88,12.1,21.4,1856.0],["1106","Lisboa","Grande Lisboa","Grande Lisboa",661688.0,4875.0,5890.0,4725.0,4722.0,15.93,16500.0,95.8,104.3,4.4,65.3,4755.0,3.71,38.9,15.6,1170.0,219.0,0.27,12.1,23.7,11849.0],["1107","Loures","Grande Lisboa","Grande Lisboa",236485.0,3057.0,3293.0,2975.0,3116.0,10.56,14846.0,64.0,76.8,4.86,43.7,2158.0,0.25,34.5,11.8,1275.0,348.0,0.51,14.8,15.8,245.0],["1108","Lourinhã","Oeste e Vale do Tejo","Oeste",29827.0,1979.0,2082.0,1924.0,1887.0,6.21,14067.0,42.5,47.7,4.54,29.0,947.0,3.26,35.6,14.3,172.0,100.0,0.85,10.1,10.5,580.0],["1109","Mafra","Grande Lisboa","Grande Lisboa",95810.0,2860.0,3016.0,2769.0,2602.0,9.49,16931.0,51.9,60.5,4.73,35.4,1881.0,2.54,37.9,11.6,657.0,334.0,0.71,9.9,12.8,1138.0],["1110","Oeiras","Grande Lisboa","Grande Lisboa",187968.0,4187.0,4621.0,3959.0,3967.0,13.8,19942.0,63.4,74.7,4.77,43.2,3486.0,0.67,31.1,10.1,809.0,977.0,1.51,11.4,15.7,580.0],["1111","Sintra","Grande Lisboa","Grande Lisboa",448303.0,2733.0,3026.0,2717.0,2894.0,10.2,14538.0,55.8,75.8,5.5,38.0,1891.0,0.67,32.1,12.7,1073.0,505.0,0.76,15.8,13.8,1229.0],["1112","Sobral de Monte Agraço","Oeste e Vale do Tejo","Oeste",11760.0,1860.0,962.0,1865.0,2001.0,5.29,14954.0,32.0,38.2,4.83,21.8,725.0,0.42,38.2,17.9,24.0,19.0,1.36,10.1,7.9,23.0],["1113","Torres Vedras","Oeste e Vale do Tejo","Oeste",94373.0,2150.0,2277.0,2099.0,2252.0,8.09,14238.0,45.6,61.4,5.44,31.1,1142.0,0.74,32.1,13.2,505.0,255.0,0.72,11.0,11.3,343.0],["1114","Vila Franca de Xira","Grande Lisboa","Grande Lisboa",151596.0,2605.0,2685.0,2573.0,2717.0,9.76,17001.0,45.0,62.0,5.57,30.7,1550.0,0.1,28.7,11.2,342.0,149.0,0.77,12.3,11.1,68.0],["1115","Amadora","Grande Lisboa","Grande Lisboa",205299.0,2986.0,2756.0,3014.0,3281.0,11.8,13728.0,65.8,92.8,5.71,44.9,1621.0,0.25,41.5,10.6,282.0,82.0,0.59,17.7,16.3,214.0],["1116","Odivelas","Grande Lisboa","Grande Lisboa",186648.0,3282.0,3516.0,3240.0,3164.0,11.41,14121.0,71.3,87.3,4.95,48.6,2381.0,0.16,27.7,10.1,223.0,344.0,1.06,14.2,17.6,113.0],["1201","Alter do Chão","Alentejo","Alto Alentejo",3184.0,432.0,null,416.0,null,null,14224.0,11.7,null,null,8.0,-703.0,0.63,29.1,15.8,4.0,3.0,1.0,6.2,2.9,19.0],["1202","Arronches","Alentejo","Alto Alentejo",2825.0,726.0,null,719.0,null,null,14151.0,15.9,null,null,10.8,-409.0,0.79,42.0,22.1,0.0,0.0,0.0,8.9,3.9,20.0],["1203","Avis","Alentejo","Alto Alentejo",3677.0,755.0,null,738.0,null,null,13988.0,14.8,null,null,10.1,-380.0,1.61,32.0,15.7,3.0,5.0,0.0,10.7,3.6,57.0],["1204","Campo Maior","Alentejo","Alto Alentejo",8244.0,691.0,null,655.0,872.0,2.97,15248.0,13.3,21.0,6.41,9.1,-444.0,0.33,32.5,12.4,4.0,6.0,0.75,9.9,3.3,17.0],["1205","Castelo de Vide","Alentejo","Alto Alentejo",3034.0,705.0,null,702.0,null,null,15125.0,14.0,null,null,9.6,-430.0,2.72,19.9,13.3,0.0,7.0,3.5,5.7,3.5,79.0],["1206","Crato","Alentejo","Alto Alentejo",3308.0,504.0,null,481.0,null,null,14292.0,8.0,null,null,5.4,-631.0,0.88,27.4,10.0,1.0,1.0,0.67,5.1,2.0,28.0],["1207","Elvas","Alentejo","Alto Alentejo",21958.0,923.0,1138.0,904.0,1160.0,4.78,14164.0,20.0,36.5,7.38,13.6,3.0,1.04,31.4,16.6,25.0,17.0,0.74,11.9,4.9,139.0],["1208","Fronteira","Alentejo","Alto Alentejo",2972.0,564.0,null,564.0,null,null,14364.0,14.3,null,null,9.8,-571.0,1.21,25.5,10.3,1.0,1.0,1.0,6.5,3.5,31.0],["1209","Gavião","Alentejo","Alto Alentejo",3255.0,529.0,null,509.0,null,null,14533.0,8.3,null,null,5.7,-606.0,0.51,27.5,16.1,17.0,2.0,2.0,5.9,2.1,18.0],["1210","Marvão","Alentejo","Alto Alentejo",2921.0,639.0,null,647.0,null,null,13555.0,14.5,null,null,9.9,-496.0,2.97,39.8,17.6,2.0,1.0,0.0,5.3,3.6,88.0],["1211","Monforte","Alentejo","Alto Alentejo",2902.0,499.0,null,499.0,null,null,13525.0,11.8,null,null,8.1,-636.0,0.47,26.3,7.2,1.0,1.0,1.0,10.6,2.9,11.0],["1212","Nisa","Alentejo","Alto Alentejo",5974.0,500.0,null,483.0,null,null,14130.0,10.2,null,null,6.9,-635.0,0.73,34.8,14.5,2.0,2.0,0.67,4.5,2.5,52.0],["1213","Ponte de Sor","Alentejo","Alto Alentejo",15717.0,902.0,1170.0,846.0,1219.0,4.68,13311.0,22.2,38.0,6.92,15.2,35.0,1.3,32.6,12.7,38.0,21.0,0.78,8.0,5.5,137.0],["1214","Portalegre","Alentejo","Alto Alentejo",24058.0,1037.0,1102.0,997.0,1186.0,3.78,15773.0,18.0,25.9,5.82,12.3,-33.0,0.57,40.3,15.1,34.0,118.0,4.72,7.5,4.5,84.0],["1215","Sousel","Alentejo","Alto Alentejo",4494.0,695.0,null,718.0,null,null,13348.0,14.8,null,null,10.1,-440.0,0.79,26.4,18.8,2.0,4.0,2.0,6.9,3.7,29.0],["1301","Amarante","Norte","Tâmega e Sousa",52595.0,1176.0,1409.0,1086.0,1433.0,4.17,12827.0,27.3,35.1,5.2,18.6,274.0,0.77,37.8,12.0,264.0,135.0,1.05,11.0,6.8,226.0],["1302","Baião","Norte","Tâmega e Sousa",16983.0,778.0,null,752.0,1182.0,3.43,12855.0,17.0,28.8,6.87,11.6,-357.0,1.29,49.3,15.7,56.0,13.0,0.46,13.2,4.2,153.0],["1303","Felgueiras","Norte","Tâmega e Sousa",57360.0,1094.0,1188.0,1047.0,1425.0,3.45,12981.0,27.2,28.7,4.27,18.6,53.0,0.25,29.9,12.1,286.0,173.0,1.02,12.7,6.7,62.0],["1304","Gondomar","Norte","Área Metropolitana do Porto",170445.0,2138.0,2274.0,2115.0,2126.0,7.56,15032.0,42.3,54.3,5.2,28.9,1139.0,0.24,39.8,11.4,555.0,274.0,0.84,14.2,10.4,177.0],["1305","Lousada","Norte","Tâmega e Sousa",50100.0,1294.0,1425.0,1253.0,1432.0,4.24,13152.0,30.9,34.8,4.56,21.1,290.0,0.15,54.3,11.1,292.0,178.0,1.02,13.1,7.6,31.0],["1306","Maia","Norte","Área Metropolitana do Porto",141901.0,2370.0,2566.0,2281.0,2304.0,8.57,17524.0,42.5,52.8,5.03,29.0,1431.0,0.09,38.1,11.2,1115.0,447.0,0.67,11.7,10.5,51.0],["1307","Marco de Canaveses","Norte","Tâmega e Sousa",50722.0,1271.0,1453.0,1174.0,1425.0,4.07,12490.0,28.9,35.2,4.93,19.7,318.0,1.07,34.6,11.6,335.0,130.0,1.08,14.8,7.1,269.0],["1308","Matosinhos","Norte","Área Metropolitana do Porto",181781.0,3004.0,3514.0,2746.0,2811.0,11.11,16667.0,56.5,72.0,5.16,38.5,2379.0,0.79,36.6,10.2,581.0,678.0,0.99,12.9,13.9,646.0],["1309","Paços de Ferreira","Norte","Tâmega e Sousa",57248.0,1461.0,1536.0,1412.0,1561.0,4.59,13242.0,32.1,37.4,4.72,21.9,401.0,0.15,38.6,9.6,564.0,213.0,0.9,15.4,7.9,33.0],["1310","Paredes","Norte","Área Metropolitana do Porto",88376.0,1568.0,1644.0,1532.0,1653.0,5.19,13171.0,36.3,42.6,4.75,24.7,509.0,0.15,43.6,11.3,495.0,240.0,0.8,17.1,9.0,54.0],["1311","Penafiel","Norte","Tâmega e Sousa",71495.0,1422.0,1583.0,1294.0,1546.0,4.74,13556.0,30.2,37.8,5.06,20.6,448.0,0.36,34.9,11.3,317.0,286.0,1.49,15.2,7.5,115.0],["1312","Porto","Norte","Área Metropolitana do Porto",273728.0,3347.0,3796.0,3120.0,3286.0,12.58,14705.0,73.9,92.4,5.06,50.4,2661.0,7.51,43.4,18.8,1904.0,1306.0,0.8,13.5,18.3,10019.0],["1313","Póvoa de Varzim","Norte","Área Metropolitana do Porto",71972.0,2271.0,2281.0,2266.0,2287.0,8.15,14359.0,48.7,61.3,5.09,33.2,1146.0,0.97,40.8,10.0,238.0,1.0,0.01,12.5,12.0,349.0],["1314","Santo Tirso","Norte","Área Metropolitana do Porto",69734.0,1651.0,2192.0,1487.0,1685.0,5.15,15056.0,29.0,36.9,5.16,19.7,1057.0,0.15,30.6,9.0,245.0,134.0,0.89,11.2,7.2,47.0],["1315","Valongo","Norte","Área Metropolitana do Porto",98886.0,2079.0,2115.0,2074.0,2098.0,7.75,15590.0,40.7,53.7,5.34,27.8,980.0,0.09,46.1,9.7,79.0,162.0,1.02,13.9,10.1,37.0],["1316","Vila do Conde","Norte","Área Metropolitana do Porto",85992.0,2163.0,2097.0,2175.0,2145.0,7.19,15483.0,45.0,50.1,4.51,30.7,962.0,1.15,27.3,8.3,732.0,308.0,1.0,12.3,11.1,443.0],["1317","Vila Nova de Gaia","Norte","Área Metropolitana do Porto",322466.0,2474.0,2895.0,2289.0,2384.0,9.39,15543.0,49.9,65.2,5.3,34.0,1760.0,1.2,44.8,12.5,2987.0,1901.0,0.57,13.8,12.3,1735.0],["1318","Trofa","Norte","Área Metropolitana do Porto",41414.0,1792.0,1875.0,1782.0,1834.0,6.8,15043.0,35.8,48.8,5.52,24.4,740.0,0.15,35.3,11.3,148.0,59.0,1.97,13.8,8.8,24.0],["1401","Abrantes","Oeste e Vale do Tejo","Médio Tejo",36070.0,908.0,874.0,920.0,1418.0,5.26,14599.0,17.8,38.9,8.83,12.2,-261.0,0.5,36.0,17.2,26.0,15.0,0.79,6.7,4.4,125.0],["1402","Alcanena","Oeste e Vale do Tejo","Médio Tejo",13297.0,820.0,996.0,816.0,1244.0,4.6,13948.0,18.0,35.6,8.0,12.3,-139.0,0.25,42.4,19.6,14.0,5.0,0.42,6.5,4.5,20.0],["1403","Almeirim","Oeste e Vale do Tejo","Lezíria do Tejo",24058.0,1463.0,1596.0,1424.0,1708.0,5.86,14225.0,28.6,44.5,6.3,19.5,461.0,0.21,21.9,16.9,54.0,52.0,0.93,9.5,7.1,25.0],["1404","Alpiarça","Oeste e Vale do Tejo","Lezíria do Tejo",7704.0,1250.0,null,1184.0,1082.0,null,14121.0,25.2,null,null,17.2,115.0,0.47,28.2,16.8,9.0,4.0,2.0,7.8,6.2,19.0],["1405","Benavente","Oeste e Vale do Tejo","Lezíria do Tejo",33732.0,1941.0,1870.0,1959.0,1984.0,7.1,15236.0,36.8,50.3,5.54,25.1,735.0,0.19,51.4,13.6,40.0,51.0,0.53,10.7,9.1,29.0],["1406","Cartaxo","Oeste e Vale do Tejo","Lezíria do Tejo",25295.0,1486.0,1506.0,1471.0,1644.0,5.16,15701.0,27.2,35.5,5.28,18.5,371.0,0.42,48.0,13.8,38.0,45.0,0.96,10.3,6.7,56.0],["1407","Chamusca","Oeste e Vale do Tejo","Lezíria do Tejo",8664.0,833.0,null,765.0,1045.0,3.74,14041.0,18.5,28.8,6.3,12.6,-302.0,0.38,33.6,22.4,11.0,8.0,2.0,8.0,4.6,23.0],["1408","Constância","Oeste e Vale do Tejo","Médio Tejo",3990.0,851.0,null,806.0,null,null,17082.0,20.0,null,null,13.6,-284.0,1.37,21.0,14.6,18.0,10.0,0.91,9.1,4.9,30.0],["1409","Coruche","Oeste e Vale do Tejo","Lezíria do Tejo",17924.0,1326.0,1396.0,1273.0,1527.0,5.57,14583.0,29.2,41.2,5.71,19.9,261.0,0.46,34.0,23.3,52.0,53.0,1.83,8.5,7.2,55.0],["1410","Entroncamento","Oeste e Vale do Tejo","Médio Tejo",24457.0,1536.0,1737.0,1509.0,1580.0,6.79,16299.0,27.4,45.0,6.64,18.7,602.0,0.05,39.6,14.3,124.0,15.0,0.58,5.5,6.8,5.0],["1411","Ferreira do Zêzere","Oeste e Vale do Tejo","Médio Tejo",8072.0,803.0,750.0,847.0,null,4.37,13820.0,22.2,34.1,6.22,15.2,-385.0,1.36,36.9,14.0,30.0,7.0,0.58,6.0,5.5,102.0],["1412","Golegã","Oeste e Vale do Tejo","Lezíria do Tejo",5659.0,1108.0,null,1141.0,null,4.74,14913.0,20.8,34.3,6.68,14.2,-27.0,1.32,27.3,18.2,8.0,7.0,0.78,6.7,5.1,46.0],["1413","Mação","Oeste e Vale do Tejo","Médio Tejo",6288.0,348.0,340.0,348.0,null,3.33,13584.0,7.3,26.5,14.64,5.0,-795.0,0.78,44.1,13.3,7.0,7.0,1.75,3.9,1.8,52.0],["1414","Rio Maior","Oeste e Vale do Tejo","Lezíria do Tejo",25359.0,1233.0,1156.0,1265.0,1555.0,4.53,13536.0,28.0,36.1,5.22,19.1,21.0,0.54,33.7,18.0,65.0,33.0,0.42,8.7,6.9,66.0],["1415","Salvaterra de Magos","Oeste e Vale do Tejo","Lezíria do Tejo",23730.0,1712.0,1819.0,1604.0,1784.0,6.13,14863.0,35.2,44.5,5.13,24.0,684.0,0.37,24.1,13.2,71.0,80.0,0.9,9.5,8.7,44.0],["1416","Santarém","Oeste e Vale do Tejo","Lezíria do Tejo",69160.0,1391.0,1394.0,1390.0,1742.0,6.67,14456.0,30.1,49.8,6.7,20.5,259.0,0.45,38.2,15.7,260.0,50.0,0.86,7.8,7.4,157.0],["1417","Sardoal","Oeste e Vale do Tejo","Médio Tejo",3682.0,634.0,null,502.0,null,null,13481.0,15.2,null,null,10.3,-501.0,0.9,47.6,17.1,5.0,1.0,1.0,6.7,3.8,26.0],["1418","Tomar","Oeste e Vale do Tejo","Médio Tejo",37922.0,1217.0,1554.0,1200.0,1568.0,6.0,14707.0,23.4,44.1,7.64,15.9,419.0,1.07,38.4,14.4,46.0,43.0,0.96,7.4,5.8,278.0],["1419","Torres Novas","Oeste e Vale do Tejo","Médio Tejo",36040.0,1058.0,928.0,1117.0,1560.0,6.0,15754.0,20.6,41.1,8.1,14.0,-207.0,0.22,40.5,15.9,58.0,99.0,1.27,6.4,5.1,47.0],["1420","Vila Nova da Barquinha","Oeste e Vale do Tejo","Médio Tejo",7668.0,1312.0,1312.0,1306.0,1461.0,4.28,17706.0,22.6,28.6,5.19,15.4,177.0,0.47,26.9,15.8,37.0,40.0,1.29,6.1,5.6,19.0],["1421","Ourém","Oeste e Vale do Tejo","Médio Tejo",48523.0,1283.0,1517.0,1226.0,1350.0,5.7,14192.0,25.7,43.4,6.84,17.5,382.0,1.02,33.1,13.0,218.0,94.0,1.24,7.2,6.3,304.0],["1501","Alcácer do Sal","Alentejo","Alentejo Litoral",11992.0,1796.0,1938.0,1770.0,2392.0,7.26,14085.0,38.1,55.7,5.91,26.0,803.0,3.59,29.2,16.3,38.0,43.0,0.9,10.4,9.4,318.0],["1502","Alcochete","Península de Setúbal","Península de Setúbal",20378.0,2765.0,2965.0,2650.0,2626.0,9.24,18152.0,42.3,55.0,5.26,28.8,1830.0,0.73,39.7,14.2,67.0,212.0,1.45,9.0,10.4,67.0],["1503","Almada","Península de Setúbal","Península de Setúbal",202414.0,3160.0,3496.0,3134.0,3134.0,11.76,15442.0,62.4,82.2,5.34,42.5,2361.0,1.78,39.7,9.8,170.0,206.0,1.1,11.9,15.4,1812.0],["1504","Barreiro","Península de Setúbal","Península de Setúbal",91334.0,2508.0,2804.0,2451.0,2815.0,10.04,15209.0,46.5,71.3,6.2,31.7,1669.0,0.27,42.6,12.5,108.0,340.0,1.54,11.2,11.5,114.0],["1505","Grândola","Alentejo","Alentejo Litoral",15324.0,2426.0,2188.0,2595.0,2648.0,9.11,13761.0,49.7,71.5,5.82,33.9,1053.0,6.14,29.7,15.0,148.0,90.0,0.78,11.0,12.3,769.0],["1506","Moita","Península de Setúbal","Península de Setúbal",77904.0,2226.0,2506.0,2206.0,2474.0,9.1,14287.0,43.7,68.8,6.37,29.8,1371.0,0.18,42.9,16.2,100.0,60.0,0.91,14.0,10.8,63.0],["1507","Montijo","Península de Setúbal","Península de Setúbal",67457.0,2472.0,2757.0,2389.0,2472.0,9.12,14269.0,52.1,69.0,5.36,35.5,1622.0,0.4,38.4,14.8,156.0,241.0,1.2,9.8,12.9,112.0],["1508","Palmela","Península de Setúbal","Península de Setúbal",76185.0,2263.0,2193.0,2288.0,2479.0,8.3,16311.0,42.9,55.0,5.18,29.3,1058.0,0.71,32.7,13.4,213.0,283.0,1.08,11.0,10.6,246.0],["1509","Santiago do Cacém","Alentejo","Alentejo Litoral",30167.0,1935.0,1294.0,1962.0,2216.0,8.59,16057.0,39.7,57.8,5.89,27.1,159.0,1.83,34.6,14.1,47.0,26.0,0.77,9.7,9.8,339.0],["1510","Seixal","Península de Setúbal","Península de Setúbal",196980.0,2654.0,2844.0,2618.0,2803.0,9.94,15912.0,49.7,67.5,5.49,33.9,1709.0,0.47,25.5,9.4,840.0,661.0,1.23,11.8,12.3,386.0],["1511","Sesimbra","Península de Setúbal","Península de Setúbal",59198.0,2765.0,2972.0,2733.0,2690.0,9.07,17063.0,49.0,57.4,4.74,33.4,1837.0,2.94,23.1,8.9,169.0,69.0,0.4,11.3,12.1,975.0],["1512","Setúbal","Península de Setúbal","Península de Setúbal",140852.0,2468.0,3089.0,2398.0,2654.0,9.65,16016.0,46.3,65.1,5.69,31.6,1954.0,1.74,33.7,13.4,250.0,260.0,0.65,10.8,11.4,1101.0],["1513","Sines","Alentejo","Alentejo Litoral",16936.0,2340.0,2210.0,2320.0,2653.0,11.45,15467.0,47.9,80.0,6.75,32.7,1205.0,1.8,23.8,11.6,104.0,44.0,1.57,13.6,11.8,156.0],["1601","Arcos de Valdevez","Norte","Alto Minho",20446.0,943.0,1506.0,783.0,1335.0,4.64,12583.0,27.7,39.8,5.81,18.9,371.0,1.84,37.8,8.3,160.0,37.0,0.64,11.1,6.8,327.0],["1602","Caminha","Norte","Alto Minho",17143.0,1606.0,1672.0,1592.0,1744.0,5.83,14031.0,37.0,44.9,4.91,25.2,537.0,5.11,27.0,6.7,125.0,56.0,0.58,8.8,9.1,734.0],["1603","Melgaço","Norte","Alto Minho",7138.0,710.0,null,672.0,null,3.29,12834.0,11.3,27.7,9.87,7.7,-425.0,0.55,33.5,4.2,49.0,4.0,0.29,5.0,2.8,43.0],["1604","Monção","Norte","Alto Minho",18276.0,1200.0,1629.0,1063.0,1449.0,6.58,13225.0,33.2,53.7,6.55,22.6,494.0,0.81,27.2,13.1,115.0,79.0,0.65,5.8,8.2,112.0],["1605","Paredes de Coura","Norte","Alto Minho",8722.0,842.0,null,786.0,null,3.84,13350.0,19.3,31.1,6.51,13.2,-293.0,2.7,29.4,9.6,43.0,13.0,0.26,9.9,4.8,171.0],["1606","Ponte da Barca","Norte","Alto Minho",11118.0,1173.0,1364.0,1123.0,1122.0,3.64,12546.0,27.6,31.3,4.59,18.8,229.0,1.44,30.9,9.9,65.0,33.0,0.81,11.2,6.8,120.0],["1607","Ponte de Lima","Norte","Alto Minho",42760.0,1282.0,1580.0,1225.0,1632.0,5.32,13674.0,33.2,42.0,5.12,22.6,445.0,1.92,38.2,5.7,223.0,97.0,0.26,10.3,8.2,438.0],["1608","Valença","Norte","Alto Minho",15704.0,1012.0,1248.0,1006.0,1425.0,4.79,13123.0,24.8,39.4,6.44,16.9,-123.0,1.26,34.1,10.8,103.0,39.0,1.05,9.3,6.1,107.0],["1609","Viana do Castelo","Norte","Alto Minho",92712.0,1810.0,2033.0,1760.0,1866.0,6.99,15548.0,37.3,48.5,5.27,25.4,898.0,1.11,31.0,9.4,337.0,116.0,0.53,9.0,9.2,544.0],["1610","Vila Nova de Cerveira","Norte","Alto Minho",10076.0,1037.0,null,1002.0,904.0,4.55,13461.0,23.9,36.5,6.18,16.3,-98.0,2.17,27.8,9.1,117.0,108.0,1.07,7.8,5.9,135.0],["1701","Alijó","Norte","Douro",10128.0,492.0,null,435.0,null,null,12200.0,13.7,null,null,9.4,-643.0,1.07,35.5,12.4,5.0,7.0,1.17,8.8,3.4,93.0],["1702","Boticas","Norte","Alto Tâmega e Barroso",4803.0,631.0,null,null,null,null,12037.0,16.4,null,null,11.2,-504.0,0.29,39.3,3.7,9.0,26.0,1.86,10.1,4.0,14.0],["1703","Chaves","Norte","Alto Tâmega e Barroso",37882.0,1151.0,1255.0,1111.0,1231.0,4.84,13701.0,26.6,38.1,5.81,18.1,120.0,0.48,26.6,14.2,105.0,67.0,1.0,6.5,6.6,138.0],["1704","Mesão Frio","Norte","Douro",3402.0,536.0,null,501.0,null,null,12676.0,14.4,null,null,9.8,-599.0,2.39,46.0,12.6,3.0,2.0,2.0,12.3,3.5,57.0],["1705","Mondim de Basto","Norte","Ave",6242.0,852.0,null,818.0,null,null,11930.0,20.2,null,null,13.8,-283.0,2.16,55.3,2.2,21.0,11.0,0.55,10.2,5.0,99.0],["1706","Montalegre","Norte","Alto Tâmega e Barroso",8684.0,607.0,null,576.0,null,null,12060.0,14.7,null,null,10.0,-528.0,1.62,28.6,8.8,44.0,12.0,0.57,9.8,3.6,177.0],["1707","Murça","Norte","Douro",5116.0,585.0,null,585.0,null,null,12745.0,9.3,null,null,6.3,-550.0,0.28,12.3,11.6,3.0,3.0,0.6,8.1,2.3,12.0],["1708","Peso da Régua","Norte","Douro",14478.0,1080.0,1398.0,778.0,1174.0,4.38,13368.0,17.5,35.4,8.19,11.9,263.0,1.97,47.9,13.7,8.0,5.0,0.62,9.2,4.3,184.0],["1709","Ribeira de Pena","Norte","Alto Tâmega e Barroso",5848.0,385.0,null,374.0,null,null,12359.0,22.3,null,null,15.2,-750.0,0.99,37.7,9.0,9.0,9.0,0.69,10.3,5.5,50.0],["1710","Sabrosa","Norte","Douro",5550.0,825.0,null,721.0,null,null,13189.0,15.4,null,null,10.5,-310.0,0.91,32.8,5.1,13.0,8.0,0.73,8.8,3.8,44.0],["1711","Santa Marta de Penaguião","Norte","Douro",6082.0,544.0,null,504.0,null,null,12085.0,13.8,null,null,9.4,-591.0,0.58,32.6,10.4,6.0,3.0,0.43,8.2,3.4,27.0],["1712","Valpaços","Norte","Alto Tâmega e Barroso",14272.0,650.0,853.0,528.0,880.0,3.08,12075.0,17.0,27.6,6.55,11.6,-282.0,0.18,35.9,7.2,31.0,38.0,1.06,7.0,4.2,25.0],["1713","Vila Pouca de Aguiar","Norte","Alto Tâmega e Barroso",11785.0,736.0,null,708.0,null,3.59,12550.0,22.3,30.9,5.62,15.2,-399.0,0.15,35.5,5.8,32.0,24.0,1.41,6.7,5.5,15.0],["1714","Vila Real","Norte","Douro",52910.0,1519.0,1845.0,1325.0,1591.0,4.96,15736.0,30.9,34.0,4.46,21.1,710.0,0.64,30.1,11.7,190.0,42.0,0.17,6.9,7.6,196.0],["1801","Armamar","Norte","Douro",5528.0,471.0,null,401.0,null,null,12039.0,6.3,null,null,4.3,-664.0,1.9,43.9,18.3,6.0,3.0,1.5,8.8,1.6,92.0],["1802","Carregal do Sal","Centro","Viseu Dão Lafões",9540.0,674.0,826.0,673.0,null,3.79,14130.0,13.6,29.0,8.61,9.3,-461.0,0.18,43.1,15.4,20.0,8.0,0.32,7.4,3.4,12.0],["1803","Castro Daire","Centro","Viseu Dão Lafões",13398.0,669.0,null,598.0,922.0,3.4,12845.0,14.3,28.6,8.06,9.8,-466.0,0.85,30.7,8.0,37.0,19.0,0.95,9.1,3.5,110.0],["1804","Cinfães","Norte","Tâmega e Sousa",17516.0,500.0,702.0,450.0,null,3.72,11819.0,10.4,34.0,13.29,7.1,-433.0,0.43,36.2,7.7,72.0,13.0,1.08,14.7,2.6,52.0],["1805","Lamego","Norte","Douro",24790.0,914.0,1129.0,835.0,1276.0,3.77,13401.0,19.8,30.4,6.2,13.5,-6.0,0.8,37.6,13.4,40.0,56.0,1.08,8.8,4.9,134.0],["1806","Mangualde","Centro","Viseu Dão Lafões",19429.0,694.0,1166.0,630.0,1011.0,4.29,14990.0,13.6,30.9,9.21,9.3,31.0,0.19,33.6,20.4,47.0,42.0,0.81,6.1,3.4,24.0],["1807","Moimenta da Beira","Norte","Douro",9820.0,588.0,null,588.0,null,3.03,13018.0,13.0,25.1,7.82,8.9,-547.0,0.1,43.1,8.1,22.0,9.0,0.35,6.8,3.2,8.0],["1808","Mortágua","Centro","Região de Coimbra",9192.0,736.0,null,721.0,null,3.46,14333.0,17.1,26.1,6.15,11.7,-399.0,0.45,23.1,14.4,40.0,17.0,2.12,3.7,4.2,28.0],["1809","Nelas","Centro","Viseu Dão Lafões",13876.0,807.0,857.0,779.0,1020.0,3.91,14787.0,17.0,28.6,6.8,11.6,-278.0,0.51,45.5,15.8,39.0,12.0,0.5,5.9,4.2,45.0],["1810","Oliveira de Frades","Centro","Viseu Dão Lafões",10418.0,975.0,null,989.0,null,4.2,14375.0,21.5,31.6,5.95,14.6,-160.0,0.9,53.5,8.6,85.0,32.0,0.94,8.0,5.3,54.0],["1811","Penalva do Castelo","Centro","Viseu Dão Lafões",7148.0,400.0,null,350.0,null,3.23,13920.0,11.0,29.5,8.79,7.5,-735.0,0.28,29.1,13.8,12.0,21.0,1.05,7.2,2.7,16.0],["1812","Penedono","Norte","Douro",2498.0,318.0,null,null,null,null,null,null,null,null,null,-817.0,0.29,33.4,9.6,2.0,2.0,1.0,7.2,null,8.0],["1813","Resende","Norte","Tâmega e Sousa",9554.0,647.0,null,627.0,null,3.09,11826.0,16.9,30.9,8.47,11.6,-488.0,1.19,42.1,11.4,14.0,16.0,0.73,12.4,4.2,92.0],["1814","Santa Comba Dão","Centro","Viseu Dão Lafões",11100.0,720.0,1751.0,685.0,855.0,4.01,13960.0,19.9,31.0,6.31,13.6,-415.0,0.43,35.6,15.5,23.0,13.0,1.18,5.6,4.9,31.0],["1815","São João da Pesqueira","Norte","Douro",6495.0,491.0,null,385.0,null,null,12174.0,12.6,null,null,8.6,-644.0,1.08,44.0,11.1,20.0,15.0,1.0,8.1,3.1,61.0],["1816","São Pedro do Sul","Centro","Viseu Dão Lafões",15816.0,909.0,null,894.0,null,5.27,13336.0,21.4,42.7,8.07,14.6,-226.0,1.19,53.0,12.1,16.0,36.0,1.12,7.4,5.3,139.0],["1817","Sátão","Centro","Viseu Dão Lafões",11261.0,703.0,null,691.0,876.0,2.79,13870.0,15.6,21.7,5.65,10.6,-432.0,0.21,30.2,16.4,34.0,27.0,0.87,5.3,3.9,20.0],["1818","Sernancelhe","Norte","Douro",4968.0,245.0,null,219.0,null,null,12701.0,8.2,null,null,5.6,-890.0,0.84,41.7,9.7,10.0,22.0,1.57,5.5,2.0,39.0],["1819","Tabuaço","Norte","Douro",4532.0,589.0,null,544.0,null,null,12537.0,9.7,null,null,6.6,-546.0,1.04,39.7,12.9,2.0,2.0,0.67,7.4,2.4,45.0],["1820","Tarouca","Norte","Douro",7412.0,707.0,null,719.0,null,null,13128.0,19.4,null,null,13.2,-428.0,0.67,39.1,22.8,34.0,41.0,1.64,8.2,4.8,42.0],["1821","Tondela","Centro","Viseu Dão Lafões",26824.0,771.0,1131.0,693.0,976.0,5.0,14721.0,15.2,36.7,9.74,10.4,-4.0,0.31,40.2,12.7,55.0,79.0,0.83,6.3,3.8,55.0],["1822","Vila Nova de Paiva","Centro","Viseu Dão Lafões",4393.0,374.0,null,374.0,null,null,13293.0,13.1,null,null,8.9,-761.0,0.34,22.0,10.8,10.0,5.0,0.56,7.6,3.2,16.0],["1823","Viseu","Centro","Viseu Dão Lafões",108618.0,1553.0,1848.0,1446.0,1491.0,5.72,16336.0,28.4,37.8,5.39,19.4,713.0,0.26,38.7,12.3,284.0,249.0,0.63,6.9,7.0,148.0],["1824","Vouzela","Centro","Viseu Dão Lafões",9656.0,680.0,null,676.0,null,3.44,14131.0,13.3,26.3,8.0,9.1,-455.0,1.0,44.7,14.3,34.0,10.0,0.71,7.4,3.3,67.0],["3101","Calheta (R.A.M.)","Região Autónoma da Madeira","Região Autónoma da Madeira",11576.0,1637.0,3013.0,1346.0,2396.0,5.59,12821.0,36.7,47.1,5.19,25.1,1878.0,0.0,43.5,17.7,74.0,49.0,0.94,13.7,9.1,0.0],["3102","Câmara de Lobos","Região Autónoma da Madeira","Região Autónoma da Madeira",32676.0,2484.0,2707.0,2178.0,2433.0,6.78,13268.0,61.4,55.2,3.64,41.9,1572.0,0.0,52.4,11.5,270.0,277.0,1.08,32.2,15.2,0.0],["3103","Funchal","Região Autónoma da Madeira","Região Autónoma da Madeira",113530.0,3100.0,3555.0,3014.0,2950.0,11.51,15774.0,70.7,78.8,4.51,48.2,2420.0,0.0,43.9,13.9,349.0,311.0,0.61,24.1,17.5,0.0],["3104","Machico","Região Autónoma da Madeira","Região Autónoma da Madeira",20660.0,1904.0,2836.0,1790.0,2110.0,5.98,14193.0,49.0,45.5,3.76,33.4,769.0,0.0,29.8,13.2,52.0,15.0,0.44,19.4,12.1,0.0],["3105","Ponta do Sol","Região Autónoma da Madeira","Região Autónoma da Madeira",8776.0,1797.0,null,1721.0,null,null,12991.0,40.1,null,null,27.3,662.0,0.0,50.3,11.9,51.0,25.0,0.46,19.7,9.9,0.0],["3106","Porto Moniz","Região Autónoma da Madeira","Região Autónoma da Madeira",2714.0,1412.0,null,1220.0,null,null,null,null,null,null,null,277.0,0.0,49.5,16.7,8.0,1.0,0.33,10.8,null,0.0],["3107","Ribeira Brava","Região Autónoma da Madeira","Região Autónoma da Madeira",13110.0,1589.0,null,1519.0,2471.0,4.36,13287.0,40.2,40.0,5.33,27.4,454.0,0.0,55.7,15.9,22.0,14.0,2.33,21.7,9.9,0.0],["3108","Santa Cruz","Região Autónoma da Madeira","Região Autónoma da Madeira",44002.0,2500.0,2214.0,2526.0,2562.0,9.02,16647.0,49.6,58.5,4.77,33.9,1079.0,0.0,41.0,13.0,64.0,130.0,1.02,21.7,12.3,0.0],["3109","Santana","Região Autónoma da Madeira","Região Autónoma da Madeira",6648.0,1333.0,null,1311.0,null,null,13169.0,28.3,null,null,19.3,198.0,0.0,32.9,8.9,6.0,6.0,0.55,11.5,7.0,0.0],["3110","São Vicente","Região Autónoma da Madeira","Região Autónoma da Madeira",4990.0,1289.0,null,1248.0,null,null,12749.0,30.0,null,null,20.5,154.0,0.0,30.9,13.5,36.0,34.0,0.97,13.2,7.4,0.0],["3201","Porto Santo","Região Autónoma da Madeira","Região Autónoma da Madeira",6732.0,2409.0,null,2420.0,null,null,17007.0,40.1,null,null,27.4,1274.0,0.0,37.5,16.1,48.0,9.0,0.38,17.7,9.9,0.0],["4101","Vila do Porto","Região Autónoma dos Açores","Região Autónoma dos Açores",5556.0,1383.0,null,1337.0,null,null,16278.0,26.6,null,null,18.1,248.0,0.0,47.3,14.2,18.0,9.0,1.12,16.6,6.6,0.0],["4201","Lagoa (R.A.A.)","Região Autónoma dos Açores","Região Autónoma dos Açores",14494.0,1696.0,1760.0,1659.0,1935.0,4.62,14263.0,36.2,35.0,3.91,24.7,625.0,0.0,23.4,9.3,62.0,86.0,1.83,24.2,8.9,0.0],["4202","Nordeste","Região Autónoma dos Açores","Região Autónoma dos Açores",4399.0,1098.0,null,1173.0,null,null,12887.0,24.5,null,null,16.7,-37.0,0.0,65.0,13.0,12.0,5.0,0.46,14.3,6.0,0.0],["4203","Ponta Delgada","Região Autónoma dos Açores","Região Autónoma dos Açores",71614.0,1912.0,2397.0,1838.0,2058.0,6.08,16648.0,36.5,39.4,4.38,24.9,1262.0,0.0,29.4,15.0,282.0,130.0,1.09,17.7,9.0,0.0],["4204","Povoação","Região Autónoma dos Açores","Região Autónoma dos Açores",5642.0,1277.0,null,1313.0,null,null,12640.0,33.5,null,null,22.9,142.0,0.0,37.4,9.2,7.0,9.0,1.0,15.9,8.3,0.0],["4205","Ribeira Grande","Região Autónoma dos Açores","Região Autónoma dos Açores",31941.0,1425.0,1400.0,1439.0,1692.0,4.41,13903.0,22.2,34.3,6.23,15.2,265.0,0.0,27.3,12.0,134.0,37.0,0.37,25.5,5.5,0.0],["4206","Vila Franca do Campo","Região Autónoma dos Açores","Região Autónoma dos Açores",10180.0,1500.0,null,1492.0,null,null,12757.0,33.0,null,null,22.5,365.0,0.0,12.1,11.4,29.0,22.0,0.76,25.2,8.1,0.0],["4301","Angra do Heroísmo","Região Autónoma dos Açores","Região Autónoma dos Açores",34768.0,1251.0,1672.0,1197.0,1448.0,4.95,15626.0,24.9,34.2,5.55,17.0,537.0,0.0,40.3,13.1,38.0,41.0,1.32,11.4,6.2,0.0],["4302","Vila da Praia da Vitória","Região Autónoma dos Açores","Região Autónoma dos Açores",19814.0,1332.0,1241.0,1349.0,1367.0,5.45,15765.0,24.2,37.3,6.25,16.5,106.0,0.0,19.2,10.8,51.0,12.0,0.39,9.8,6.0,0.0],["4401","Santa Cruz da Graciosa","Região Autónoma dos Açores","Região Autónoma dos Açores",4074.0,428.0,null,396.0,null,null,14476.0,9.3,null,null,6.3,-707.0,0.0,64.3,10.5,6.0,3.0,0.3,8.4,2.3,0.0],["4501","Calheta (R.A.A.)","Região Autónoma dos Açores","Região Autónoma dos Açores",3454.0,680.0,null,525.0,null,null,13434.0,18.7,null,null,12.8,-455.0,0.0,42.2,10.7,2.0,7.0,2.33,11.0,4.6,0.0],["4502","Velas","Região Autónoma dos Açores","Região Autónoma dos Açores",5056.0,895.0,null,846.0,null,4.06,13851.0,19.7,33.4,7.13,13.5,-240.0,0.0,24.1,14.2,22.0,16.0,1.6,13.4,4.9,0.0],["4601","Lajes do Pico","Região Autónoma dos Açores","Região Autónoma dos Açores",4566.0,1079.0,null,1093.0,null,null,14547.0,24.9,null,null,17.0,-56.0,0.0,41.6,11.3,9.0,4.0,0.33,10.5,6.2,0.0],["4602","Madalena","Região Autónoma dos Açores","Região Autónoma dos Açores",6794.0,1025.0,null,922.0,null,4.29,14919.0,29.8,31.1,4.22,20.3,-110.0,0.0,83.4,10.0,35.0,33.0,0.85,10.8,7.4,0.0],["4603","São Roque do Pico","Região Autónoma dos Açores","Região Autónoma dos Açores",3512.0,1568.0,null,1042.0,null,null,14512.0,28.0,null,null,19.1,433.0,0.0,50.6,9.8,27.0,13.0,0.34,12.4,6.9,0.0],["4701","Horta","Região Autónoma dos Açores","Região Autónoma dos Açores",15152.0,1252.0,1400.0,1225.0,1460.0,4.15,16058.0,24.2,27.9,4.66,16.5,117.0,0.0,21.4,8.9,10.0,17.0,1.13,11.9,6.0,0.0],["4801","Lajes das Flores","Região Autónoma dos Açores","Região Autónoma dos Açores",1408.0,549.0,null,null,null,null,null,null,null,null,null,-507.0,0.0,70.0,10.5,6.0,1.0,0.33,15.3,null,0.0],["4802","Santa Cruz das Flores","Região Autónoma dos Açores","Região Autónoma dos Açores",1988.0,null,null,null,null,null,null,null,null,null,null,null,0.0,50.5,13.4,1.0,1.0,1.0,14.3,null,0.0],["4901","Corvo","Região Autónoma dos Açores","Região Autónoma dos Açores",426.0,null,null,null,null,null,null,null,null,null,null,null,0.0,45.1,6.8,0.0,0.0,0.0,18.8,null,0.0]],"hist":{"0101":[[null,null,null,709.0,750.0,803.0,876.0,1000.0,990.0,1250.0],[36.0,51.0,80.0,114.0,69.0,72.0,99.0,63.0,116.0,132.0],[20.0,23.0,36.0,66.0,73.0,50.0,71.0,42.0,60.0,42.0]],"0102":[[null,null,null,752.0,822.0,801.0,970.0,1045.0,1184.0,1322.0],[31.0,46.0,40.0,72.0,60.0,43.0,72.0,50.0,50.0,90.0],[17.0,18.0,25.0,41.0,38.0,51.0,33.0,30.0,26.0,55.0]],"0103":[[null,null,null,542.0,628.0,657.0,761.0,654.0,776.0,856.0],[23.0,20.0,33.0,40.0,36.0,55.0,40.0,78.0,51.0,63.0],[20.0,19.0,25.0,21.0,16.0,30.0,31.0,32.0,46.0,49.0]],"0104":[[null,null,null,667.0,668.0,849.0,816.0,924.0,1017.0,1057.0],[28.0,69.0,42.0,84.0,49.0,79.0,77.0,46.0,77.0,80.0],[39.0,30.0,47.0,29.0,21.0,39.0,45.0,39.0,48.0,26.0]],"0105":[[null,null,null,1205.0,1284.0,1433.0,1613.0,1912.0,2096.0,2343.0],[174.0,187.0,440.0,304.0,404.0,280.0,426.0,335.0,318.0,452.0],[66.0,136.0,238.0,275.0,329.0,191.0,365.0,156.0,288.0,427.0]],"0106":[[null,null,null,623.0,654.0,802.0,917.0,916.0,886.0,962.0],[13.0,32.0,30.0,32.0,75.0,119.0,53.0,49.0,51.0,26.0],[21.0,18.0,21.0,32.0,30.0,49.0,41.0,100.0,28.0,19.0]],"0107":[[null,null,null,1190.0,1429.0,1429.0,1645.0,1830.0,2382.0,2703.0],[25.0,75.0,98.0,123.0,139.0,238.0,322.0,151.0,86.0,100.0],[9.0,13.0,34.0,29.0,93.0,56.0,118.0,182.0,163.0,62.0]],"0108":[[null,null,null,665.0,800.0,780.0,857.0,950.0,1071.0,1296.0],[25.0,47.0,53.0,64.0,68.0,49.0,43.0,48.0,55.0,51.0],[25.0,22.0,31.0,36.0,30.0,78.0,47.0,59.0,46.0,43.0]],"0109":[[null,null,null,814.0,904.0,944.0,1125.0,1214.0,1327.0,1636.0],[108.0,180.0,188.0,301.0,199.0,209.0,275.0,279.0,288.0,296.0],[107.0,110.0,132.0,124.0,177.0,220.0,256.0,250.0,219.0,314.0]],"0110":[[null,null,null,1047.0,1095.0,1231.0,1450.0,1755.0,1706.0,2188.0],[62.0,88.0,132.0,108.0,167.0,236.0,150.0,189.0,234.0,210.0],[28.0,33.0,65.0,87.0,89.0,130.0,145.0,217.0,91.0,204.0]],"0111":[[null,null,null,755.0,694.0,791.0,869.0,749.0,984.0,1133.0],[16.0,24.0,26.0,28.0,23.0,31.0,22.0,32.0,51.0,50.0],[19.0,18.0,19.0,23.0,24.0,18.0,25.0,24.0,23.0,21.0]],"0112":[[null,null,null,769.0,862.0,956.0,1045.0,1061.0,1117.0,1355.0],[15.0,20.0,27.0,20.0,23.0,30.0,42.0,22.0,25.0,31.0],[10.0,30.0,19.0,19.0,17.0,25.0,19.0,26.0,42.0,22.0]],"0113":[[null,null,null,732.0,795.0,768.0,921.0,1000.0,1111.0,1333.0],[61.0,65.0,87.0,142.0,106.0,115.0,141.0,140.0,197.0,91.0],[21.0,20.0,49.0,69.0,64.0,64.0,117.0,97.0,116.0,93.0]],"0114":[[null,null,null,703.0,739.0,817.0,922.0,1056.0,1130.0,1337.0],[26.0,24.0,40.0,51.0,74.0,77.0,53.0,94.0,92.0,40.0],[29.0,28.0,15.0,22.0,52.0,43.0,57.0,59.0,56.0,32.0]],"0115":[[null,null,null,917.0,1025.0,1096.0,1241.0,1340.0,1515.0,1713.0],[51.0,62.0,60.0,80.0,101.0,142.0,108.0,152.0,112.0,253.0],[38.0,23.0,25.0,37.0,22.0,61.0,56.0,47.0,152.0,98.0]],"0116":[[null,null,null,803.0,862.0,830.0,1054.0,1084.0,1288.0,1678.0],[6.0,13.0,11.0,47.0,51.0,40.0,54.0,35.0,187.0,15.0],[10.0,11.0,40.0,7.0,18.0,35.0,27.0,5.0,39.0,131.0]],"0117":[[null,null,null,481.0,571.0,584.0,487.0,710.0,703.0,769.0],[11.0,10.0,10.0,12.0,19.0,13.0,20.0,3.0,11.0,21.0],[6.0,13.0,9.0,15.0,11.0,10.0,7.0,11.0,23.0,4.0]],"0118":[[null,null,null,854.0,882.0,1037.0,1162.0,1389.0,1399.0,1684.0],[49.0,60.0,70.0,57.0,62.0,70.0,82.0,87.0,108.0,171.0],[35.0,33.0,23.0,38.0,44.0,36.0,49.0,30.0,42.0,69.0]],"0119":[[null,null,null,733.0,725.0,851.0,1030.0,1172.0,1101.0,1250.0],[6.0,14.0,24.0,64.0,98.0,55.0,48.0,49.0,71.0,59.0],[5.0,13.0,6.0,8.0,15.0,23.0,47.0,97.0,35.0,48.0]],"0201":[[null,null,null,509.0,493.0,451.0,658.0,584.0,619.0,833.0],[4.0,6.0,11.0,11.0,3.0,16.0,11.0,8.0,13.0,5.0],[5.0,16.0,3.0,13.0,5.0,5.0,16.0,14.0,6.0,11.0]],"0202":[[null,null,null,600.0,613.0,476.0,579.0,625.0,618.0,950.0],[10.0,19.0,19.0,16.0,7.0,8.0,11.0,15.0,14.0,12.0],[6.0,5.0,11.0,9.0,9.0,32.0,5.0,5.0,11.0,13.0]],"0203":[[null,null,null,null,null,443.0,658.0,495.0,764.0,920.0],[4.0,3.0,2.0,1.0,4.0,2.0,0.0,1.0,3.0,4.0],[2.0,4.0,1.0,2.0,0.0,5.0,1.0,1.0,0.0,2.0]],"0204":[[null,null,null,null,null,null,null,null,null,499.0],[0.0,0.0,4.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0],[0.0,0.0,1.0,2.0,1.0,0.0,0.0,1.0,1.0,0.0]],"0205":[[null,null,null,698.0,740.0,852.0,839.0,932.0,935.0,1195.0],[27.0,15.0,35.0,40.0,49.0,36.0,65.0,23.0,36.0,17.0],[15.0,16.0,16.0,26.0,24.0,13.0,25.0,37.0,40.0,31.0]],"0206":[[null,null,null,540.0,547.0,539.0,633.0,514.0,819.0,810.0],[8.0,14.0,20.0,18.0,16.0,20.0,10.0,17.0,14.0,15.0],[5.0,17.0,10.0,9.0,9.0,17.0,9.0,20.0,5.0,13.0]],"0207":[[null,null,null,272.0,467.0,625.0,580.0,614.0,643.0,657.0],[6.0,7.0,11.0,10.0,8.0,21.0,3.0,2.0,3.0,12.0],[2.0,5.0,9.0,6.0,9.0,8.0,12.0,4.0,7.0,4.0]],"0208":[[null,null,null,371.0,454.0,475.0,512.0,582.0,539.0,776.0],[7.0,13.0,15.0,12.0,6.0,10.0,7.0,10.0,2.0,3.0],[6.0,6.0,11.0,11.0,13.0,2.0,11.0,6.0,5.0,6.0]],"0209":[[null,null,null,258.0,402.0,387.0,409.0,417.0,500.0,704.0],[7.0,11.0,7.0,14.0,14.0,7.0,6.0,11.0,13.0,10.0],[8.0,11.0,8.0,7.0,8.0,11.0,12.0,4.0,4.0,13.0]],"0210":[[null,null,null,444.0,480.0,569.0,562.0,514.0,535.0,686.0],[4.0,4.0,5.0,4.0,4.0,5.0,4.0,23.0,7.0,10.0],[1.0,3.0,2.0,4.0,4.0,1.0,3.0,6.0,3.0,5.0]],"0211":[[null,null,null,1130.0,1141.0,1197.0,1477.0,1392.0,1379.0,1708.0],[12.0,10.0,41.0,43.0,31.0,31.0,65.0,22.0,81.0,77.0],[10.0,12.0,6.0,21.0,20.0,29.0,33.0,37.0,55.0,43.0]],"0212":[[null,null,null,514.0,578.0,663.0,558.0,765.0,601.0,911.0],[4.0,4.0,4.0,3.0,3.0,2.0,9.0,2.0,5.0,3.0],[3.0,3.0,4.0,4.0,4.0,1.0,2.0,1.0,6.0,1.0]],"0213":[[null,null,null,469.0,467.0,480.0,640.0,561.0,677.0,691.0],[12.0,11.0,17.0,13.0,18.0,19.0,16.0,10.0,11.0,10.0],[5.0,12.0,7.0,13.0,8.0,15.0,14.0,13.0,17.0,6.0]],"0214":[[null,null,null,399.0,452.0,488.0,472.0,618.0,576.0,700.0],[5.0,2.0,5.0,3.0,4.0,4.0,5.0,6.0,2.0,2.0],[0.0,1.0,2.0,4.0,6.0,3.0,3.0,5.0,5.0,1.0]],"0301":[[null,null,null,710.0,737.0,948.0,967.0,1157.0,1118.0,1392.0],[32.0,37.0,55.0,82.0,71.0,99.0,103.0,70.0,61.0,146.0],[15.0,29.0,36.0,57.0,38.0,122.0,43.0,72.0,73.0,43.0]],"0302":[[null,null,null,835.0,901.0,948.0,1126.0,1152.0,1347.0,1571.0],[196.0,230.0,391.0,441.0,527.0,447.0,436.0,533.0,642.0,1078.0],[141.0,220.0,150.0,282.0,235.0,287.0,335.0,537.0,336.0,381.0]],"0303":[[null,null,null,949.0,1053.0,1164.0,1330.0,1524.0,1671.0,1996.0],[332.0,515.0,937.0,1075.0,881.0,902.0,850.0,1076.0,1048.0,931.0],[158.0,203.0,320.0,549.0,648.0,776.0,921.0,562.0,635.0,1011.0]],"0304":[[null,null,null,666.0,699.0,591.0,801.0,631.0,750.0,880.0],[58.0,54.0,113.0,67.0,77.0,75.0,59.0,54.0,83.0,103.0],[44.0,27.0,41.0,80.0,63.0,45.0,85.0,69.0,51.0,42.0]],"0305":[[null,null,null,473.0,596.0,615.0,632.0,686.0,669.0,813.0],[46.0,45.0,84.0,67.0,71.0,107.0,113.0,99.0,81.0,81.0],[80.0,41.0,41.0,67.0,67.0,81.0,63.0,82.0,83.0,98.0]],"0306":[[null,null,null,1086.0,1200.0,1237.0,1359.0,1518.0,1986.0,2118.0],[89.0,59.0,93.0,219.0,173.0,130.0,313.0,179.0,224.0,123.0],[51.0,57.0,56.0,68.0,90.0,59.0,241.0,86.0,282.0,90.0]],"0307":[[null,null,null,692.0,753.0,837.0,875.0,969.0,1078.0,1263.0],[91.0,122.0,148.0,148.0,148.0,159.0,142.0,131.0,209.0,179.0],[72.0,76.0,96.0,86.0,114.0,153.0,134.0,69.0,165.0,149.0]],"0308":[[null,null,null,857.0,958.0,1029.0,1115.0,1219.0,1358.0,1607.0],[253.0,368.0,594.0,579.0,530.0,654.0,596.0,925.0,572.0,739.0],[166.0,177.0,242.0,311.0,531.0,409.0,373.0,613.0,313.0,667.0]],"0309":[[null,null,null,673.0,783.0,828.0,918.0,922.0,997.0,1308.0],[54.0,91.0,66.0,64.0,49.0,68.0,30.0,56.0,46.0,46.0],[13.0,15.0,20.0,43.0,47.0,15.0,4.0,4.0,1.0,0.0]],"0310":[[null,null,null,545.0,602.0,769.0,845.0,823.0,763.0,1042.0],[3.0,4.0,2.0,8.0,11.0,6.0,19.0,10.0,21.0,26.0],[2.0,0.0,0.0,1.0,1.0,7.0,10.0,5.0,13.0,8.0]],"0311":[[null,null,null,625.0,574.0,654.0,608.0,564.0,669.0,1070.0],[17.0,26.0,15.0,36.0,16.0,87.0,63.0,30.0,29.0,72.0],[6.0,14.0,11.0,8.0,18.0,21.0,11.0,28.0,40.0,29.0]],"0312":[[null,null,null,867.0,950.0,1043.0,1136.0,1264.0,1402.0,1747.0],[213.0,279.0,441.0,487.0,411.0,631.0,771.0,668.0,566.0,588.0],[147.0,177.0,192.0,307.0,392.0,423.0,481.0,359.0,313.0,475.0]],"0313":[[null,null,null,750.0,816.0,870.0,1013.0,1083.0,1219.0,1456.0],[119.0,112.0,150.0,161.0,159.0,170.0,287.0,198.0,150.0,423.0],[68.0,74.0,116.0,91.0,81.0,111.0,156.0,203.0,132.0,177.0]],"0314":[[null,null,null,763.0,905.0,1003.0,969.0,1073.0,1089.0,1423.0],[46.0,83.0,141.0,91.0,101.0,85.0,115.0,72.0,139.0,271.0],[19.0,23.0,41.0,43.0,75.0,131.0,131.0,66.0,119.0,84.0]],"0401":[[null,null,null,314.0,501.0,null,407.0,331.0,417.0,418.0],[4.0,11.0,8.0,12.0,7.0,9.0,12.0,3.0,5.0,7.0],[3.0,5.0,7.0,6.0,14.0,4.0,8.0,9.0,8.0,5.0]],"0402":[[null,null,null,682.0,752.0,745.0,850.0,899.0,932.0,1134.0],[85.0,103.0,151.0,95.0,100.0,234.0,131.0,104.0,177.0,131.0],[71.0,44.0,48.0,126.0,86.0,93.0,165.0,127.0,96.0,137.0]],"0403":[[null,null,null,null,255.0,443.0,361.0,322.0,448.0,308.0],[6.0,5.0,9.0,13.0,6.0,5.0,10.0,7.0,9.0,19.0],[2.0,7.0,1.0,4.0,3.0,7.0,8.0,9.0,7.0,4.0]],"0404":[[null,null,null,null,null,null,null,null,364.0,271.0],[7.0,4.0,17.0,6.0,0.0,2.0,2.0,1.0,0.0,0.0],[2.0,1.0,4.0,3.0,4.0,1.0,14.0,1.0,1.0,0.0]],"0405":[[null,null,null,464.0,578.0,527.0,596.0,540.0,624.0,797.0],[18.0,17.0,29.0,34.0,21.0,56.0,38.0,30.0,29.0,34.0],[16.0,16.0,18.0,12.0,14.0,24.0,18.0,17.0,54.0,21.0]],"0406":[[null,null,null,446.0,null,437.0,358.0,299.0,471.0,547.0],[5.0,10.0,9.0,16.0,10.0,6.0,9.0,14.0,9.0,25.0],[4.0,3.0,5.0,4.0,6.0,11.0,6.0,9.0,17.0,7.0]],"0407":[[null,null,null,723.0,705.0,761.0,783.0,750.0,805.0,973.0],[63.0,73.0,100.0,80.0,66.0,102.0,68.0,49.0,59.0,96.0],[34.0,53.0,53.0,44.0,64.0,56.0,79.0,49.0,67.0,62.0]],"0408":[[null,null,null,429.0,387.0,263.0,418.0,350.0,391.0,342.0],[28.0,42.0,24.0,17.0,14.0,15.0,8.0,21.0,15.0,13.0],[9.0,6.0,14.0,9.0,21.0,11.0,17.0,7.0,10.0,16.0]],"0409":[[null,null,null,320.0,434.0,321.0,358.0,306.0,313.0,338.0],[15.0,2.0,5.0,22.0,5.0,2.0,4.0,3.0,3.0,4.0],[0.0,3.0,10.0,6.0,3.0,3.0,8.0,13.0,3.0,5.0]],"0410":[[null,null,null,342.0,null,391.0,347.0,330.0,383.0,476.0],[8.0,13.0,5.0,10.0,10.0,6.0,6.0,4.0,8.0,3.0],[9.0,4.0,3.0,2.0,4.0,3.0,4.0,7.0,2.0,1.0]],"0411":[[null,null,null,null,null,null,null,301.0,316.0,430.0],[10.0,15.0,12.0,7.0,12.0,3.0,9.0,7.0,3.0,3.0],[6.0,8.0,4.0,10.0,5.0,8.0,6.0,1.0,3.0,1.0]],"0412":[[null,null,null,391.0,357.0,351.0,427.0,442.0,391.0,323.0],[15.0,14.0,10.0,8.0,15.0,13.0,15.0,11.0,8.0,7.0],[9.0,5.0,3.0,6.0,9.0,10.0,6.0,8.0,9.0,11.0]],"0501":[[null,null,null,391.0,442.0,442.0,501.0,625.0,556.0,619.0],[1.0,4.0,5.0,5.0,6.0,6.0,6.0,2.0,12.0,4.0],[1.0,4.0,1.0,3.0,3.0,8.0,2.0,3.0,4.0,5.0]],"0502":[[null,null,null,641.0,670.0,696.0,731.0,742.0,743.0,966.0],[37.0,100.0,156.0,119.0,101.0,142.0,154.0,107.0,151.0,140.0],[80.0,35.0,78.0,121.0,107.0,101.0,80.0,109.0,95.0,156.0]],"0503":[[null,null,null,672.0,722.0,731.0,776.0,824.0,870.0,1114.0],[84.0,91.0,153.0,106.0,69.0,93.0,125.0,206.0,182.0,251.0],[41.0,58.0,72.0,82.0,53.0,77.0,116.0,76.0,129.0,220.0]],"0504":[[null,null,null,601.0,610.0,518.0,556.0,606.0,742.0,774.0],[45.0,68.0,42.0,62.0,113.0,41.0,95.0,44.0,57.0,151.0],[36.0,35.0,50.0,58.0,55.0,43.0,50.0,59.0,137.0,36.0]],"0505":[[null,null,null,267.0,263.0,316.0,312.0,278.0,274.0,412.0],[13.0,11.0,14.0,25.0,20.0,31.0,27.0,42.0,32.0,30.0],[10.0,11.0,16.0,19.0,17.0,31.0,32.0,34.0,26.0,25.0]],"0506":[[null,null,null,281.0,333.0,276.0,409.0,null,460.0,487.0],[6.0,4.0,6.0,4.0,6.0,7.0,10.0,1.0,5.0,5.0],[1.0,9.0,3.0,6.0,2.0,4.0,7.0,5.0,4.0,4.0]],"0507":[[null,null,null,247.0,225.0,229.0,261.0,314.0,300.0,408.0],[4.0,1.0,1.0,5.0,4.0,4.0,0.0,1.0,1.0,2.0],[0.0,3.0,0.0,1.0,1.0,4.0,3.0,1.0,0.0,1.0]],"0508":[[null,null,null,391.0,565.0,450.0,588.0,449.0,627.0,569.0],[3.0,14.0,12.0,11.0,15.0,4.0,6.0,5.0,4.0,8.0],[1.0,2.0,10.0,7.0,8.0,7.0,4.0,4.0,1.0,3.0]],"0509":[[null,null,null,613.0,589.0,571.0,760.0,612.0,857.0,852.0],[27.0,39.0,20.0,23.0,33.0,25.0,64.0,32.0,41.0,41.0],[9.0,5.0,7.0,27.0,9.0,11.0,17.0,10.0,30.0,12.0]],"0510":[[null,null,null,300.0,521.0,346.0,439.0,400.0,433.0,609.0],[4.0,13.0,7.0,7.0,9.0,17.0,5.0,13.0,12.0,21.0],[6.0,3.0,1.0,10.0,9.0,3.0,6.0,10.0,8.0,11.0]],"0511":[[null,null,null,321.0,267.0,306.0,234.0,273.0,325.0,446.0],[3.0,18.0,12.0,8.0,27.0,15.0,11.0,4.0,6.0,3.0],[1.0,4.0,18.0,13.0,20.0,10.0,5.0,5.0,8.0,2.0]],"0601":[[null,null,null,416.0,467.0,500.0,473.0,577.0,557.0,680.0],[7.0,14.0,6.0,18.0,18.0,17.0,34.0,5.0,12.0,15.0],[12.0,6.0,8.0,17.0,18.0,16.0,13.0,9.0,14.0,14.0]],"0602":[[null,null,null,680.0,768.0,761.0,803.0,822.0,1000.0,1108.0],[75.0,69.0,84.0,147.0,135.0,112.0,114.0,106.0,124.0,190.0],[63.0,62.0,60.0,45.0,33.0,79.0,140.0,69.0,109.0,106.0]],"0603":[[null,null,null,1254.0,1333.0,1389.0,1664.0,1734.0,1791.0,2095.0],[215.0,174.0,137.0,212.0,201.0,268.0,264.0,613.0,938.0,1161.0],[83.0,156.0,142.0,133.0,122.0,107.0,200.0,331.0,324.0,525.0]],"0604":[[null,null,null,835.0,948.0,956.0,1054.0,1199.0,1366.0,1524.0],[37.0,28.0,42.0,42.0,75.0,54.0,54.0,41.0,81.0,98.0],[13.0,28.0,21.0,24.0,37.0,37.0,62.0,59.0,62.0,49.0]],"0605":[[null,null,null,904.0,1018.0,1096.0,1208.0,1412.0,1534.0,1718.0],[91.0,100.0,91.0,111.0,130.0,157.0,164.0,148.0,257.0,297.0],[66.0,61.0,78.0,78.0,80.0,100.0,157.0,193.0,120.0,138.0]],"0606":[[null,null,null,259.0,340.0,407.0,538.0,424.0,453.0,614.0],[2.0,3.0,3.0,2.0,1.0,4.0,0.0,5.0,10.0,2.0],[2.0,2.0,1.0,3.0,1.0,2.0,1.0,0.0,1.0,0.0]],"0607":[[null,null,null,625.0,712.0,729.0,855.0,817.0,1012.0,1333.0],[26.0,19.0,21.0,19.0,40.0,26.0,18.0,31.0,20.0,52.0],[4.0,26.0,23.0,11.0,23.0,28.0,30.0,19.0,34.0,26.0]],"0608":[[null,null,null,889.0,918.0,1246.0,1182.0,1317.0,1344.0,1472.0],[35.0,51.0,63.0,98.0,49.0,76.0,49.0,42.0,55.0,63.0],[20.0,23.0,30.0,20.0,34.0,49.0,39.0,57.0,34.0,56.0]],"0609":[[null,null,null,473.0,563.0,571.0,642.0,611.0,733.0,887.0],[8.0,6.0,12.0,23.0,16.0,23.0,12.0,10.0,28.0,16.0],[7.0,14.0,6.0,3.0,13.0,24.0,15.0,5.0,12.0,10.0]],"0610":[[null,null,null,791.0,750.0,769.0,760.0,912.0,955.0,1109.0],[21.0,21.0,32.0,22.0,33.0,20.0,28.0,24.0,25.0,40.0],[15.0,45.0,22.0,34.0,18.0,18.0,24.0,31.0,16.0,14.0]],"0611":[[null,null,null,530.0,593.0,588.0,656.0,652.0,682.0,729.0],[17.0,20.0,39.0,44.0,15.0,15.0,69.0,30.0,23.0,9.0],[10.0,7.0,15.0,26.0,16.0,26.0,16.0,11.0,36.0,22.0]],"0612":[[null,null,null,253.0,null,244.0,333.0,228.0,274.0,324.0],[8.0,4.0,4.0,3.0,2.0,3.0,7.0,2.0,0.0,1.0],[2.0,3.0,5.0,3.0,4.0,1.0,1.0,3.0,1.0,0.0]],"0613":[[null,null,null,429.0,503.0,524.0,580.0,524.0,590.0,594.0],[20.0,13.0,38.0,14.0,12.0,13.0,19.0,20.0,13.0,17.0],[9.0,16.0,12.0,25.0,6.0,18.0,7.0,5.0,12.0,14.0]],"0614":[[null,null,null,529.0,590.0,606.0,663.0,520.0,828.0,759.0],[8.0,7.0,7.0,7.0,7.0,8.0,12.0,13.0,8.0,19.0],[4.0,2.0,4.0,2.0,9.0,4.0,4.0,5.0,10.0,11.0]],"0615":[[null,null,null,622.0,570.0,612.0,669.0,594.0,723.0,852.0],[21.0,14.0,14.0,16.0,17.0,17.0,10.0,24.0,12.0,18.0],[10.0,17.0,9.0,10.0,13.0,8.0,13.0,10.0,16.0,6.0]],"0616":[[null,null,null,506.0,552.0,584.0,604.0,618.0,606.0,751.0],[14.0,5.0,9.0,10.0,5.0,37.0,56.0,10.0,15.0,14.0],[10.0,6.0,5.0,5.0,4.0,5.0,8.0,57.0,8.0,16.0]],"0617":[[null,null,null,540.0,554.0,538.0,661.0,731.0,714.0,945.0],[5.0,4.0,1.0,16.0,10.0,5.0,3.0,15.0,12.0,8.0],[4.0,3.0,1.0,3.0,17.0,5.0,9.0,11.0,7.0,2.0]],"0701":[[null,null,null,281.0,483.0,383.0,602.0,534.0,711.0,717.0],[5.0,1.0,1.0,5.0,8.0,3.0,7.0,3.0,6.0,3.0],[3.0,1.0,1.0,0.0,3.0,7.0,4.0,5.0,2.0,3.0]],"0702":[[null,null,null,505.0,616.0,634.0,688.0,855.0,820.0,1195.0],[3.0,5.0,11.0,11.0,15.0,14.0,19.0,9.0,14.0,12.0],[4.0,3.0,3.0,8.0,8.0,12.0,6.0,5.0,9.0,0.0]],"0703":[[null,null,null,378.0,441.0,543.0,615.0,658.0,657.0,818.0],[8.0,6.0,15.0,8.0,4.0,4.0,4.0,3.0,6.0,3.0],[6.0,6.0,5.0,7.0,8.0,3.0,4.0,14.0,3.0,3.0]],"0704":[[null,null,null,514.0,597.0,653.0,707.0,704.0,808.0,846.0],[10.0,10.0,3.0,8.0,11.0,3.0,13.0,1.0,14.0,8.0],[4.0,3.0,5.0,12.0,5.0,5.0,9.0,4.0,12.0,8.0]],"0705":[[null,null,null,1194.0,1316.0,1402.0,1635.0,1864.0,1882.0,2140.0],[39.0,43.0,58.0,98.0,84.0,101.0,170.0,70.0,84.0,52.0],[107.0,19.0,57.0,46.0,108.0,76.0,50.0,84.0,83.0,41.0]],"0706":[[null,null,null,698.0,848.0,806.0,942.0,1101.0,1140.0,1429.0],[6.0,12.0,23.0,9.0,7.0,23.0,19.0,18.0,14.0,37.0],[1.0,3.0,14.0,3.0,27.0,20.0,15.0,23.0,27.0,10.0]],"0707":[[null,null,null,460.0,521.0,581.0,528.0,673.0,833.0,994.0],[3.0,3.0,1.0,5.0,3.0,3.0,1.0,5.0,1.0,1.0],[2.0,1.0,1.0,1.0,6.0,2.0,3.0,3.0,0.0,3.0]],"0708":[[null,null,null,384.0,581.0,641.0,678.0,523.0,711.0,585.0],[1.0,0.0,0.0,0.0,1.0,2.0,3.0,0.0,2.0,7.0],[0.0,1.0,0.0,0.0,0.0,0.0,2.0,1.0,2.0,1.0]],"0709":[[null,null,null,345.0,328.0,411.0,418.0,465.0,509.0,785.0],[3.0,3.0,5.0,0.0,7.0,7.0,13.0,9.0,6.0,7.0],[1.0,3.0,2.0,5.0,3.0,3.0,9.0,9.0,10.0,8.0]],"0710":[[null,null,null,425.0,593.0,597.0,557.0,707.0,692.0,899.0],[6.0,5.0,7.0,12.0,12.0,4.0,5.0,9.0,4.0,12.0],[10.0,3.0,1.0,4.0,7.0,5.0,4.0,3.0,9.0,7.0]],"0711":[[null,null,null,493.0,589.0,575.0,816.0,780.0,868.0,1094.0],[7.0,11.0,15.0,8.0,24.0,6.0,19.0,9.0,32.0,70.0],[6.0,10.0,8.0,18.0,8.0,15.0,17.0,4.0,11.0,14.0]],"0712":[[null,null,null,763.0,801.0,930.0,1048.0,1086.0,1308.0,1533.0],[8.0,10.0,9.0,14.0,17.0,22.0,15.0,19.0,8.0,17.0],[5.0,9.0,11.0,4.0,10.0,21.0,15.0,13.0,11.0,15.0]],"0713":[[null,null,null,500.0,571.0,472.0,662.0,645.0,713.0,903.0],[3.0,0.0,2.0,2.0,3.0,5.0,2.0,6.0,3.0,4.0],[4.0,3.0,0.0,2.0,1.0,3.0,4.0,2.0,0.0,2.0]],"0714":[[null,null,null,497.0,510.0,600.0,624.0,647.0,588.0,825.0],[4.0,6.0,10.0,9.0,8.0,8.0,7.0,5.0,7.0,7.0],[6.0,3.0,5.0,9.0,6.0,8.0,5.0,9.0,3.0,11.0]],"0801":[[null,null,null,1956.0,2037.0,2212.0,2532.0,2775.0,2941.0,3285.0],[24.0,109.0,133.0,202.0,119.0,187.0,126.0,133.0,86.0,53.0],[121.0,47.0,38.0,65.0,85.0,189.0,225.0,139.0,44.0,148.0]],"0802":[[null,null,null,668.0,null,509.0,518.0,795.0,769.0,951.0],[1.0,3.0,1.0,2.0,4.0,3.0,6.0,2.0,4.0,2.0],[0.0,0.0,3.0,2.0,1.0,2.0,5.0,3.0,2.0,3.0]],"0803":[[null,null,null,1546.0,1768.0,2107.0,2553.0,2929.0,3059.0,3288.0],[18.0,19.0,31.0,20.0,28.0,64.0,54.0,45.0,31.0,22.0],[5.0,14.0,17.0,9.0,21.0,18.0,6.0,11.0,9.0,3.0]],"0804":[[null,null,null,1395.0,1504.0,1676.0,1981.0,2152.0,2078.0,2406.0],[13.0,20.0,23.0,48.0,25.0,29.0,27.0,20.0,48.0,19.0],[18.0,16.0,16.0,15.0,10.0,28.0,36.0,24.0,14.0,14.0]],"0805":[[null,null,null,1622.0,1754.0,1844.0,2257.0,2315.0,2504.0,2985.0],[15.0,39.0,58.0,75.0,40.0,83.0,265.0,110.0,137.0,77.0],[4.0,1.0,66.0,39.0,28.0,20.0,6.0,26.0,269.0,40.0]],"0806":[[null,null,null,1736.0,1841.0,2073.0,2382.0,2640.0,2762.0,3107.0],[44.0,46.0,79.0,130.0,86.0,66.0,64.0,111.0,82.0,132.0],[31.0,36.0,36.0,27.0,63.0,41.0,48.0,49.0,26.0,58.0]],"0807":[[null,null,null,2009.0,2106.0,2368.0,2678.0,3182.0,3452.0,3801.0],[288.0,146.0,256.0,182.0,150.0,283.0,216.0,233.0,168.0,210.0],[86.0,126.0,139.0,218.0,129.0,134.0,69.0,112.0,272.0,254.0]],"0808":[[null,null,null,2170.0,2347.0,2671.0,2910.0,3269.0,3333.0,3993.0],[76.0,81.0,182.0,153.0,115.0,182.0,377.0,305.0,234.0,154.0],[72.0,94.0,29.0,67.0,66.0,101.0,108.0,99.0,161.0,361.0]],"0809":[[null,null,null,717.0,686.0,833.0,1114.0,1057.0,1250.0,1636.0],[4.0,3.0,3.0,2.0,1.0,1.0,1.0,2.0,3.0,6.0],[1.0,1.0,1.0,1.0,3.0,1.0,2.0,1.0,0.0,3.0]],"0810":[[null,null,null,1380.0,1396.0,1580.0,1884.0,2085.0,2250.0,2614.0],[51.0,90.0,168.0,109.0,204.0,115.0,199.0,133.0,179.0,167.0],[29.0,35.0,53.0,90.0,110.0,171.0,89.0,155.0,218.0,85.0]],"0811":[[null,null,null,1474.0,1697.0,1803.0,2219.0,2541.0,2578.0,2953.0],[39.0,37.0,202.0,160.0,134.0,160.0,352.0,192.0,317.0,594.0],[20.0,15.0,69.0,17.0,106.0,73.0,69.0,123.0,122.0,83.0]],"0812":[[null,null,null,1179.0,1277.0,1404.0,1793.0,1843.0,1997.0,2301.0],[17.0,53.0,45.0,42.0,40.0,47.0,74.0,31.0,39.0,30.0],[12.0,23.0,33.0,23.0,19.0,40.0,60.0,25.0,21.0,28.0]],"0813":[[null,null,null,1485.0,1493.0,1695.0,1919.0,2180.0,2464.0,2746.0],[328.0,42.0,49.0,77.0,99.0,367.0,103.0,139.0,90.0,57.0],[6.0,17.0,14.0,44.0,54.0,65.0,97.0,345.0,102.0,86.0]],"0814":[[null,null,null,1827.0,1985.0,2083.0,2386.0,2826.0,2853.0,3103.0],[76.0,153.0,109.0,276.0,133.0,133.0,179.0,171.0,126.0,83.0],[26.0,47.0,68.0,184.0,122.0,97.0,105.0,190.0,252.0,85.0]],"0815":[[null,null,null,1575.0,1654.0,2028.0,2404.0,3162.0,3030.0,3189.0],[8.0,15.0,32.0,31.0,23.0,22.0,20.0,154.0,20.0,40.0],[9.0,9.0,12.0,21.0,19.0,10.0,28.0,17.0,14.0,33.0]],"0816":[[null,null,null,1563.0,1672.0,1827.0,1969.0,2311.0,2548.0,2914.0],[104.0,116.0,125.0,162.0,192.0,80.0,105.0,107.0,166.0,165.0],[104.0,106.0,114.0,113.0,97.0,181.0,114.0,71.0,180.0,113.0]],"0901":[[null,null,null,null,null,300.0,340.0,343.0,438.0,410.0],[16.0,13.0,9.0,7.0,12.0,11.0,9.0,8.0,13.0,9.0],[6.0,5.0,12.0,11.0,5.0,10.0,9.0,9.0,12.0,4.0]],"0902":[[null,null,null,317.0,249.0,230.0,233.0,336.0,335.0,321.0],[3.0,2.0,8.0,7.0,2.0,7.0,8.0,7.0,15.0,10.0],[1.0,2.0,2.0,2.0,2.0,7.0,8.0,6.0,8.0,5.0]],"0903":[[null,null,null,214.0,347.0,285.0,370.0,295.0,363.0,494.0],[5.0,8.0,7.0,7.0,1.0,6.0,5.0,3.0,2.0,6.0],[1.0,2.0,3.0,5.0,7.0,2.0,5.0,3.0,4.0,5.0]],"0904":[[null,null,null,156.0,167.0,156.0,192.0,185.0,240.0,263.0],[4.0,3.0,10.0,7.0,1.0,8.0,13.0,3.0,7.0,4.0],[4.0,4.0,2.0,6.0,5.0,6.0,11.0,5.0,7.0,7.0]],"0905":[[null,null,null,null,null,159.0,218.0,405.0,291.0,464.0],[3.0,7.0,6.0,3.0,9.0,6.0,4.0,1.0,0.0,1.0],[4.0,4.0,3.0,2.0,6.0,3.0,4.0,3.0,3.0,0.0]],"0906":[[null,null,null,280.0,385.0,353.0,416.0,446.0,418.0,500.0],[34.0,21.0,44.0,24.0,18.0,25.0,17.0,11.0,29.0,45.0],[21.0,23.0,25.0,21.0,12.0,17.0,10.0,6.0,8.0,5.0]],"0907":[[null,null,null,618.0,660.0,727.0,746.0,706.0,835.0,950.0],[12.0,7.0,5.0,5.0,9.0,3.0,4.0,48.0,35.0,70.0],[6.0,3.0,1.0,1.0,4.0,10.0,3.0,2.0,8.0,27.0]],"0908":[[null,null,null,null,null,413.0,366.0,329.0,389.0,397.0],[1.0,0.0,3.0,2.0,3.0,2.0,1.0,0.0,2.0,5.0],[0.0,1.0,0.0,1.0,4.0,1.0,3.0,2.0,0.0,3.0]],"0909":[[null,null,null,387.0,237.0,306.0,234.0,156.0,416.0,411.0],[6.0,7.0,11.0,6.0,3.0,4.0,4.0,7.0,4.0,9.0],[3.0,2.0,7.0,5.0,10.0,3.0,7.0,6.0,5.0,4.0]],"0910":[[null,null,null,219.0,290.0,325.0,264.0,315.0,360.0,476.0],[19.0,11.0,7.0,11.0,11.0,23.0,13.0,10.0,19.0,9.0],[20.0,13.0,6.0,5.0,5.0,10.0,15.0,22.0,9.0,11.0]],"0911":[[null,null,null,268.0,332.0,270.0,297.0,391.0,289.0,402.0],[15.0,13.0,13.0,10.0,11.0,9.0,6.0,9.0,3.0,7.0],[5.0,6.0,7.0,6.0,3.0,5.0,5.0,2.0,1.0,2.0]],"0912":[[null,null,null,358.0,471.0,442.0,489.0,527.0,517.0,699.0],[11.0,9.0,18.0,11.0,19.0,27.0,48.0,19.0,19.0,27.0],[18.0,10.0,6.0,12.0,8.0,12.0,17.0,11.0,29.0,9.0]],"0913":[[null,null,null,299.0,266.0,203.0,345.0,357.0,417.0,469.0],[8.0,13.0,13.0,11.0,5.0,13.0,11.0,5.0,7.0,5.0],[6.0,14.0,5.0,10.0,5.0,9.0,8.0,10.0,6.0,6.0]],"0914":[[null,null,null,367.0,229.0,329.0,357.0,313.0,414.0,467.0],[2.0,5.0,7.0,8.0,7.0,5.0,1.0,1.0,1.0,0.0],[6.0,0.0,3.0,1.0,4.0,5.0,4.0,3.0,1.0,0.0]],"1001":[[null,null,null,826.0,887.0,1035.0,1065.0,1274.0,1339.0,1750.0],[61.0,67.0,201.0,137.0,155.0,168.0,178.0,233.0,199.0,345.0],[116.0,80.0,66.0,55.0,75.0,112.0,103.0,157.0,242.0,154.0]],"1002":[[null,null,null,466.0,419.0,456.0,396.0,515.0,573.0,644.0],[6.0,8.0,11.0,7.0,8.0,8.0,16.0,5.0,15.0,11.0],[3.0,3.0,3.0,10.0,9.0,5.0,4.0,9.0,12.0,6.0]],"1003":[[null,null,null,456.0,486.0,500.0,620.0,481.0,562.0,701.0],[18.0,24.0,30.0,17.0,23.0,33.0,16.0,35.0,35.0,26.0],[11.0,11.0,13.0,14.0,18.0,22.0,15.0,16.0,19.0,15.0]],"1004":[[null,null,null,752.0,752.0,824.0,940.0,998.0,950.0,1366.0],[31.0,65.0,50.0,35.0,59.0,48.0,69.0,67.0,98.0,83.0],[24.0,23.0,21.0,46.0,47.0,54.0,26.0,46.0,38.0,69.0]],"1005":[[null,null,null,669.0,745.0,754.0,956.0,1115.0,1311.0,1548.0],[8.0,16.0,19.0,28.0,22.0,31.0,54.0,46.0,55.0,49.0],[10.0,17.0,10.0,19.0,14.0,22.0,42.0,40.0,40.0,39.0]],"1006":[[null,null,null,921.0,1028.0,1135.0,1320.0,1500.0,1662.0,1962.0],[125.0,126.0,200.0,261.0,247.0,246.0,380.0,266.0,306.0,378.0],[49.0,86.0,115.0,148.0,230.0,175.0,155.0,236.0,263.0,261.0]],"1007":[[null,null,null,null,592.0,378.0,393.0,446.0,430.0,659.0],[0.0,1.0,1.0,0.0,3.0,1.0,6.0,5.0,3.0,3.0],[3.0,0.0,1.0,0.0,2.0,1.0,6.0,1.0,4.0,2.0]],"1008":[[null,null,null,391.0,512.0,544.0,517.0,630.0,595.0,639.0],[6.0,10.0,12.0,10.0,7.0,12.0,7.0,1.0,4.0,9.0],[6.0,1.0,5.0,5.0,4.0,5.0,4.0,2.0,2.0,1.0]],"1009":[[null,null,null,955.0,1027.0,1097.0,1247.0,1416.0,1486.0,1814.0],[205.0,314.0,407.0,493.0,598.0,600.0,598.0,585.0,594.0,1129.0],[144.0,115.0,215.0,222.0,357.0,355.0,488.0,520.0,497.0,614.0]],"1010":[[null,null,null,741.0,797.0,833.0,977.0,1136.0,1186.0,1435.0],[23.0,44.0,56.0,56.0,47.0,59.0,24.0,67.0,62.0,47.0],[46.0,34.0,68.0,59.0,49.0,46.0,48.0,49.0,26.0,74.0]],"1011":[[null,null,null,1295.0,1369.0,1486.0,1870.0,2059.0,2559.0,2332.0],[57.0,104.0,194.0,39.0,80.0,110.0,183.0,76.0,153.0,112.0],[25.0,28.0,99.0,17.0,107.0,89.0,123.0,123.0,69.0,117.0]],"1012":[[null,null,null,1202.0,1294.0,1427.0,1618.0,1790.0,1914.0,2160.0],[28.0,45.0,44.0,46.0,31.0,56.0,76.0,73.0,72.0,82.0],[22.0,30.0,24.0,29.0,26.0,35.0,25.0,74.0,33.0,45.0]],"1013":[[null,null,null,337.0,495.0,470.0,481.0,536.0,582.0,616.0],[3.0,7.0,29.0,5.0,4.0,3.0,7.0,2.0,3.0,3.0],[4.0,3.0,4.0,9.0,2.0,1.0,1.0,2.0,7.0,2.0]],"1014":[[null,null,null,1056.0,1127.0,1255.0,1429.0,1683.0,1810.0,2082.0],[83.0,64.0,62.0,98.0,70.0,117.0,125.0,115.0,139.0,231.0],[56.0,53.0,87.0,57.0,90.0,48.0,86.0,74.0,109.0,101.0]],"1015":[[null,null,null,709.0,780.0,826.0,868.0,980.0,1031.0,1136.0],[85.0,103.0,153.0,103.0,127.0,191.0,199.0,188.0,201.0,233.0],[51.0,71.0,61.0,67.0,72.0,87.0,104.0,167.0,142.0,152.0]],"1016":[[null,null,null,556.0,620.0,635.0,737.0,714.0,833.0,1156.0],[13.0,21.0,30.0,28.0,48.0,39.0,39.0,27.0,42.0,83.0],[17.0,13.0,18.0,21.0,26.0,28.0,37.0,16.0,25.0,22.0]],"1101":[[null,null,null,806.0,920.0,953.0,1165.0,1389.0,1534.0,1798.0],[16.0,20.0,34.0,44.0,42.0,41.0,53.0,62.0,36.0,69.0],[17.0,14.0,24.0,19.0,20.0,32.0,32.0,34.0,18.0,65.0]],"1102":[[null,null,null,1042.0,1062.0,1340.0,1447.0,1464.0,1780.0,2070.0],[14.0,12.0,49.0,72.0,47.0,65.0,52.0,58.0,96.0,57.0],[28.0,8.0,12.0,15.0,43.0,59.0,39.0,58.0,35.0,67.0]],"1103":[[null,null,null,865.0,1011.0,947.0,1098.0,1210.0,1329.0,1650.0],[13.0,8.0,16.0,19.0,16.0,29.0,15.0,23.0,24.0,20.0],[7.0,5.0,4.0,11.0,6.0,13.0,12.0,16.0,17.0,22.0]],"1104":[[null,null,null,578.0,678.0,760.0,839.0,912.0,1080.0,1398.0],[18.0,11.0,18.0,27.0,34.0,55.0,54.0,30.0,69.0,63.0],[19.0,11.0,17.0,13.0,16.0,29.0,25.0,72.0,37.0,41.0]],"1105":[[null,null,null,2588.0,2780.0,3046.0,3473.0,3976.0,4053.0,4550.0],[140.0,170.0,329.0,396.0,547.0,603.0,494.0,669.0,577.0,575.0],[37.0,40.0,81.0,124.0,74.0,233.0,454.0,412.0,544.0,587.0]],"1106":[[null,null,null,3286.0,3415.0,3531.0,3872.0,4167.0,4340.0,4875.0],[150.0,412.0,297.0,970.0,812.0,684.0,739.0,820.0,576.0,1170.0],[47.0,68.0,140.0,119.0,133.0,660.0,535.0,391.0,149.0,219.0]],"1107":[[null,null,null,1641.0,1796.0,1960.0,2155.0,2482.0,2609.0,3057.0],[124.0,191.0,347.0,290.0,500.0,533.0,355.0,682.0,430.0,1275.0],[85.0,98.0,98.0,178.0,211.0,239.0,289.0,385.0,432.0,348.0]],"1108":[[null,null,null,936.0,1058.0,1145.0,1268.0,1473.0,1642.0,1979.0],[55.0,32.0,80.0,85.0,116.0,158.0,176.0,118.0,158.0,172.0],[40.0,26.0,48.0,45.0,86.0,89.0,92.0,79.0,229.0,100.0]],"1109":[[null,null,null,1354.0,1557.0,1704.0,2065.0,2200.0,2410.0,2860.0],[121.0,254.0,361.0,478.0,402.0,459.0,448.0,472.0,603.0,657.0],[83.0,104.0,174.0,230.0,299.0,308.0,378.0,348.0,310.0,334.0]],"1110":[[null,null,null,2256.0,2363.0,2644.0,3001.0,3158.0,3471.0,4187.0],[41.0,61.0,100.0,235.0,310.0,369.0,859.0,647.0,403.0,809.0],[55.0,43.0,46.0,106.0,43.0,158.0,212.0,138.0,416.0,977.0]],"1111":[[null,null,null,1213.0,1413.0,1548.0,1816.0,2014.0,2226.0,2733.0],[262.0,216.0,323.0,388.0,355.0,511.0,591.0,663.0,981.0,1073.0],[81.0,125.0,192.0,186.0,248.0,293.0,345.0,396.0,453.0,505.0]],"1112":[[null,null,null,843.0,908.0,939.0,1030.0,1164.0,1313.0,1860.0],[4.0,6.0,12.0,13.0,15.0,24.0,20.0,14.0,25.0,24.0],[6.0,20.0,6.0,7.0,10.0,14.0,8.0,25.0,14.0,19.0]],"1113":[[null,null,null,1001.0,1105.0,1291.0,1494.0,1581.0,1784.0,2150.0],[45.0,111.0,129.0,204.0,139.0,206.0,246.0,355.0,418.0,505.0],[37.0,41.0,74.0,65.0,65.0,163.0,150.0,181.0,192.0,255.0]],"1114":[[null,null,null,1204.0,1368.0,1525.0,1750.0,1897.0,2102.0,2605.0],[16.0,65.0,98.0,175.0,169.0,299.0,303.0,193.0,301.0,342.0],[15.0,41.0,15.0,49.0,94.0,31.0,239.0,105.0,156.0,149.0]],"1115":[[null,null,null,1500.0,1678.0,1820.0,2049.0,2260.0,2481.0,2986.0],[3.0,21.0,226.0,295.0,153.0,189.0,114.0,139.0,79.0,282.0],[1.0,1.0,10.0,27.0,107.0,240.0,196.0,75.0,108.0,82.0]],"1116":[[null,null,null,1814.0,2029.0,2156.0,2355.0,2517.0,2765.0,3282.0],[169.0,367.0,549.0,365.0,388.0,442.0,347.0,324.0,391.0,223.0],[69.0,112.0,161.0,341.0,374.0,410.0,466.0,359.0,282.0,344.0]],"1201":[[null,null,null,333.0,276.0,294.0,379.0,469.0,456.0,432.0],[2.0,3.0,1.0,2.0,1.0,2.0,3.0,3.0,2.0,4.0],[1.0,1.0,2.0,1.0,2.0,2.0,1.0,3.0,2.0,3.0]],"1202":[[null,null,null,268.0,391.0,427.0,526.0,388.0,616.0,726.0],[3.0,4.0,4.0,3.0,1.0,1.0,3.0,2.0,0.0,0.0],[1.0,3.0,2.0,5.0,2.0,1.0,0.0,0.0,1.0,0.0]],"1203":[[null,null,null,388.0,453.0,500.0,443.0,603.0,567.0,755.0],[4.0,3.0,0.0,1.0,4.0,0.0,2.0,0.0,6.0,3.0],[0.0,3.0,3.0,2.0,0.0,0.0,3.0,0.0,0.0,5.0]],"1204":[[null,null,null,460.0,446.0,549.0,524.0,480.0,556.0,691.0],[10.0,11.0,0.0,7.0,10.0,16.0,2.0,8.0,4.0,4.0],[2.0,5.0,6.0,5.0,5.0,6.0,16.0,7.0,4.0,6.0]],"1205":[[null,null,null,244.0,390.0,404.0,429.0,529.0,583.0,705.0],[2.0,2.0,0.0,4.0,0.0,1.0,1.0,2.0,7.0,0.0],[0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,2.0,7.0]],"1206":[[null,null,null,null,368.0,299.0,369.0,331.0,313.0,504.0],[3.0,4.0,2.0,1.0,1.0,3.0,0.0,0.0,2.0,1.0],[2.0,1.0,7.0,0.0,2.0,1.0,0.0,2.0,0.0,1.0]],"1207":[[null,null,null,504.0,562.0,471.0,578.0,613.0,777.0,923.0],[19.0,14.0,27.0,37.0,26.0,44.0,22.0,23.0,16.0,25.0],[10.0,18.0,15.0,17.0,23.0,33.0,31.0,31.0,42.0,17.0]],"1208":[[null,null,null,255.0,415.0,467.0,417.0,511.0,565.0,564.0],[1.0,0.0,1.0,4.0,1.0,0.0,0.0,1.0,2.0,1.0],[0.0,2.0,0.0,1.0,2.0,1.0,2.0,0.0,1.0,1.0]],"1209":[[null,null,null,283.0,245.0,241.0,353.0,400.0,333.0,529.0],[2.0,2.0,0.0,8.0,6.0,5.0,3.0,1.0,1.0,17.0],[1.0,2.0,2.0,1.0,3.0,6.0,6.0,4.0,3.0,2.0]],"1210":[[null,null,null,482.0,362.0,536.0,451.0,402.0,540.0,639.0],[3.0,1.0,0.0,1.0,0.0,3.0,1.0,0.0,1.0,2.0],[0.0,2.0,3.0,0.0,0.0,0.0,1.0,2.0,0.0,1.0]],"1211":[[null,null,null,313.0,297.0,280.0,421.0,504.0,440.0,499.0],[3.0,0.0,0.0,2.0,3.0,2.0,2.0,1.0,0.0,1.0],[1.0,3.0,0.0,0.0,1.0,3.0,2.0,1.0,1.0,1.0]],"1212":[[null,null,null,304.0,353.0,289.0,345.0,321.0,395.0,500.0],[7.0,4.0,8.0,2.0,2.0,6.0,7.0,3.0,3.0,2.0],[7.0,5.0,4.0,8.0,4.0,1.0,7.0,7.0,3.0,2.0]],"1213":[[null,null,null,553.0,568.0,731.0,688.0,718.0,812.0,902.0],[19.0,18.0,15.0,30.0,20.0,26.0,19.0,27.0,5.0,38.0],[11.0,8.0,22.0,16.0,14.0,29.0,31.0,15.0,20.0,21.0]],"1214":[[null,null,null,619.0,635.0,609.0,691.0,723.0,780.0,1037.0],[4.0,13.0,12.0,8.0,18.0,22.0,10.0,25.0,124.0,34.0],[9.0,7.0,11.0,11.0,4.0,11.0,20.0,10.0,5.0,118.0]],"1215":[[null,null,null,249.0,368.0,311.0,368.0,500.0,543.0,695.0],[2.0,2.0,3.0,2.0,0.0,1.0,4.0,2.0,1.0,2.0],[1.0,0.0,2.0,4.0,0.0,2.0,1.0,1.0,3.0,4.0]],"1301":[[null,null,null,722.0,750.0,767.0,928.0,861.0,962.0,1176.0],[75.0,63.0,108.0,92.0,156.0,149.0,77.0,129.0,162.0,264.0],[92.0,81.0,51.0,81.0,112.0,92.0,92.0,69.0,73.0,135.0]],"1302":[[null,null,null,586.0,678.0,588.0,700.0,568.0,599.0,778.0],[22.0,27.0,19.0,24.0,30.0,37.0,26.0,28.0,27.0,56.0],[9.0,17.0,30.0,16.0,18.0,22.0,14.0,10.0,20.0,13.0]],"1303":[[null,null,null,705.0,755.0,833.0,848.0,931.0,970.0,1094.0],[62.0,56.0,163.0,64.0,116.0,120.0,120.0,169.0,191.0,286.0],[42.0,41.0,34.0,50.0,60.0,101.0,49.0,110.0,87.0,173.0]],"1304":[[null,null,null,975.0,1136.0,1274.0,1479.0,1570.0,1746.0,2138.0],[54.0,69.0,101.0,323.0,171.0,185.0,319.0,326.0,405.0,555.0],[29.0,27.0,34.0,70.0,91.0,254.0,173.0,133.0,261.0,274.0]],"1305":[[null,null,null,691.0,751.0,806.0,897.0,1000.0,1117.0,1294.0],[75.0,123.0,134.0,163.0,151.0,220.0,287.0,174.0,211.0,292.0],[67.0,76.0,47.0,119.0,119.0,103.0,129.0,133.0,239.0,178.0]],"1306":[[null,null,null,1163.0,1283.0,1413.0,1613.0,1806.0,2046.0,2370.0],[72.0,52.0,241.0,158.0,260.0,399.0,645.0,663.0,1098.0,1115.0],[99.0,64.0,87.0,39.0,208.0,170.0,298.0,276.0,571.0,447.0]],"1307":[[null,null,null,691.0,739.0,778.0,860.0,918.0,991.0,1271.0],[92.0,107.0,136.0,187.0,142.0,134.0,112.0,120.0,166.0,335.0],[55.0,76.0,68.0,103.0,72.0,116.0,92.0,111.0,64.0,130.0]],"1308":[[null,null,null,1480.0,1637.0,1870.0,2089.0,2491.0,2583.0,3004.0],[67.0,203.0,223.0,616.0,842.0,1033.0,820.0,686.0,723.0,581.0],[71.0,49.0,85.0,71.0,384.0,501.0,320.0,668.0,416.0,678.0]],"1309":[[null,null,null,681.0,798.0,789.0,965.0,1010.0,1167.0,1461.0],[56.0,84.0,119.0,140.0,183.0,148.0,203.0,238.0,219.0,564.0],[40.0,38.0,82.0,76.0,88.0,115.0,133.0,175.0,185.0,213.0]],"1310":[[null,null,null,739.0,844.0,910.0,1005.0,1081.0,1311.0,1568.0],[190.0,181.0,161.0,180.0,313.0,261.0,285.0,300.0,378.0,495.0],[107.0,41.0,216.0,87.0,126.0,143.0,168.0,291.0,313.0,240.0]],"1311":[[null,null,null,749.0,813.0,889.0,915.0,1070.0,1124.0,1422.0],[99.0,103.0,121.0,265.0,306.0,187.0,174.0,192.0,332.0,317.0],[102.0,77.0,92.0,86.0,204.0,190.0,205.0,192.0,144.0,286.0]],"1312":[[null,null,null,1856.0,2112.0,2278.0,2568.0,2866.0,2984.0,3347.0],[403.0,437.0,1289.0,930.0,1484.0,1771.0,1701.0,1625.0,2558.0,1904.0],[170.0,117.0,282.0,309.0,791.0,1229.0,926.0,1223.0,1379.0,1306.0]],"1313":[[null,null,null,1179.0,1300.0,1447.0,1641.0,1737.0,1921.0,2271.0],[50.0,191.0,155.0,140.0,191.0,127.0,84.0,191.0,182.0,238.0],[57.0,72.0,89.0,115.0,168.0,107.0,81.0,14.0,43.0,1.0]],"1314":[[null,null,null,833.0,857.0,951.0,986.0,1178.0,1197.0,1651.0],[80.0,42.0,130.0,96.0,172.0,125.0,89.0,150.0,257.0,245.0],[42.0,24.0,64.0,36.0,87.0,125.0,114.0,109.0,141.0,134.0]],"1315":[[null,null,null,951.0,1142.0,1227.0,1391.0,1528.0,1742.0,2079.0],[72.0,89.0,75.0,93.0,86.0,206.0,227.0,159.0,116.0,79.0],[74.0,62.0,68.0,74.0,139.0,52.0,76.0,147.0,184.0,162.0]],"1316":[[null,null,null,1124.0,1233.0,1406.0,1586.0,1736.0,1911.0,2163.0],[55.0,37.0,154.0,251.0,368.0,299.0,333.0,309.0,351.0,732.0],[98.0,33.0,29.0,60.0,127.0,138.0,260.0,255.0,233.0,308.0]],"1317":[[null,null,null,1096.0,1238.0,1369.0,1648.0,1873.0,2128.0,2474.0],[158.0,328.0,745.0,1198.0,1167.0,1453.0,1985.0,3355.0,1897.0,2987.0],[145.0,126.0,218.0,389.0,600.0,783.0,672.0,1183.0,1596.0,1901.0]],"1318":[[null,null,null,815.0,917.0,1033.0,1221.0,1279.0,1479.0,1792.0],[22.0,20.0,29.0,97.0,53.0,70.0,69.0,30.0,44.0,148.0],[28.0,14.0,16.0,26.0,35.0,84.0,45.0,58.0,47.0,59.0]],"1401":[[null,null,null,475.0,504.0,503.0,550.0,625.0,715.0,908.0],[21.0,24.0,16.0,26.0,11.0,22.0,17.0,19.0,32.0,26.0],[11.0,14.0,23.0,13.0,18.0,21.0,13.0,10.0,12.0,15.0]],"1402":[[null,null,null,453.0,457.0,480.0,487.0,492.0,690.0,820.0],[12.0,6.0,6.0,8.0,4.0,9.0,12.0,12.0,13.0,14.0],[8.0,7.0,10.0,3.0,3.0,3.0,2.0,9.0,13.0,5.0]],"1403":[[null,null,null,643.0,699.0,728.0,850.0,908.0,1117.0,1463.0],[13.0,22.0,19.0,16.0,23.0,13.0,51.0,56.0,34.0,54.0],[10.0,5.0,17.0,22.0,19.0,17.0,14.0,21.0,49.0,52.0]],"1404":[[null,null,null,592.0,580.0,611.0,667.0,895.0,977.0,1250.0],[1.0,3.0,6.0,3.0,5.0,6.0,5.0,2.0,7.0,9.0],[1.0,3.0,2.0,3.0,5.0,4.0,5.0,1.0,8.0,4.0]],"1405":[[null,null,null,781.0,899.0,960.0,1187.0,1354.0,1538.0,1941.0],[9.0,7.0,20.0,25.0,20.0,54.0,72.0,97.0,55.0,40.0],[3.0,3.0,3.0,10.0,21.0,22.0,30.0,91.0,58.0,51.0]],"1406":[[null,null,null,686.0,757.0,772.0,915.0,1087.0,1172.0,1486.0],[10.0,20.0,28.0,16.0,30.0,21.0,25.0,47.0,34.0,38.0],[16.0,27.0,21.0,33.0,48.0,25.0,25.0,42.0,24.0,45.0]],"1407":[[null,null,null,442.0,490.0,465.0,553.0,587.0,712.0,833.0],[3.0,0.0,3.0,2.0,6.0,5.0,2.0,4.0,5.0,11.0],[2.0,6.0,0.0,1.0,2.0,3.0,2.0,4.0,1.0,8.0]],"1408":[[null,null,null,594.0,441.0,571.0,692.0,737.0,938.0,851.0],[1.0,2.0,2.0,7.0,4.0,26.0,12.0,11.0,18.0,18.0],[3.0,1.0,1.0,5.0,3.0,5.0,17.0,7.0,13.0,10.0]],"1409":[[null,null,null,620.0,712.0,775.0,825.0,889.0,1171.0,1326.0],[18.0,15.0,19.0,13.0,12.0,28.0,21.0,29.0,37.0,52.0],[24.0,13.0,14.0,9.0,18.0,13.0,19.0,18.0,50.0,53.0]],"1410":[[null,null,null,530.0,606.0,678.0,848.0,1027.0,1227.0,1536.0],[21.0,7.0,22.0,37.0,32.0,62.0,14.0,26.0,46.0,124.0],[19.0,30.0,9.0,25.0,31.0,10.0,47.0,30.0,38.0,15.0]],"1411":[[null,null,null,631.0,542.0,677.0,718.0,675.0,843.0,803.0],[11.0,14.0,6.0,9.0,25.0,9.0,14.0,12.0,31.0,30.0],[6.0,4.0,10.0,7.0,4.0,9.0,13.0,5.0,15.0,7.0]],"1412":[[null,null,null,656.0,611.0,618.0,787.0,892.0,851.0,1108.0],[6.0,5.0,12.0,6.0,11.0,8.0,16.0,9.0,8.0,8.0],[3.0,5.0,3.0,7.0,9.0,4.0,6.0,7.0,12.0,7.0]],"1413":[[null,null,null,262.0,230.0,333.0,297.0,273.0,273.0,348.0],[8.0,7.0,10.0,4.0,9.0,7.0,7.0,4.0,13.0,7.0],[7.0,6.0,3.0,7.0,3.0,6.0,7.0,5.0,6.0,7.0]],"1414":[[null,null,null,646.0,686.0,791.0,833.0,855.0,1041.0,1233.0],[33.0,40.0,33.0,50.0,51.0,52.0,60.0,79.0,58.0,65.0],[25.0,33.0,38.0,26.0,43.0,19.0,40.0,30.0,35.0,33.0]],"1415":[[null,null,null,791.0,944.0,1006.0,1182.0,1258.0,1435.0,1712.0],[41.0,43.0,35.0,70.0,105.0,97.0,107.0,89.0,65.0,71.0],[25.0,32.0,43.0,49.0,53.0,67.0,110.0,86.0,78.0,80.0]],"1416":[[null,null,null,682.0,752.0,797.0,897.0,985.0,1194.0,1391.0],[94.0,35.0,73.0,79.0,48.0,77.0,76.0,58.0,122.0,260.0],[19.0,68.0,64.0,66.0,137.0,66.0,55.0,59.0,80.0,50.0]],"1417":[[null,null,null,376.0,325.0,500.0,405.0,488.0,561.0,634.0],[6.0,2.0,1.0,8.0,2.0,2.0,2.0,1.0,6.0,5.0],[2.0,3.0,5.0,1.0,4.0,4.0,1.0,3.0,1.0,1.0]],"1418":[[null,null,null,712.0,722.0,745.0,822.0,937.0,943.0,1217.0],[24.0,14.0,25.0,15.0,59.0,73.0,26.0,45.0,73.0,46.0],[9.0,10.0,17.0,20.0,28.0,13.0,37.0,33.0,27.0,43.0]],"1419":[[null,null,null,626.0,647.0,669.0,740.0,812.0,889.0,1058.0],[37.0,24.0,25.0,37.0,65.0,63.0,128.0,78.0,54.0,58.0],[18.0,17.0,36.0,22.0,27.0,43.0,38.0,44.0,45.0,99.0]],"1420":[[null,null,null,678.0,691.0,714.0,797.0,989.0,1097.0,1312.0],[20.0,22.0,16.0,17.0,24.0,36.0,21.0,31.0,29.0,37.0],[9.0,12.0,36.0,23.0,17.0,21.0,32.0,30.0,19.0,40.0]],"1421":[[null,null,null,727.0,987.0,797.0,934.0,960.0,1000.0,1283.0],[89.0,54.0,99.0,116.0,83.0,125.0,84.0,76.0,160.0,218.0],[69.0,75.0,45.0,53.0,102.0,57.0,104.0,47.0,103.0,94.0]],"1501":[[null,null,null,789.0,900.0,872.0,1151.0,1273.0,1475.0,1796.0],[21.0,14.0,27.0,29.0,30.0,43.0,29.0,48.0,166.0,38.0],[12.0,8.0,18.0,11.0,22.0,29.0,22.0,18.0,29.0,43.0]],"1502":[[null,null,null,1393.0,1493.0,1951.0,1867.0,2086.0,2106.0,2765.0],[37.0,22.0,25.0,142.0,51.0,101.0,176.0,146.0,45.0,67.0],[16.0,21.0,61.0,15.0,31.0,153.0,38.0,74.0,107.0,212.0]],"1503":[[null,null,null,1533.0,1748.0,1895.0,2179.0,2374.0,2644.0,3160.0],[137.0,240.0,357.0,436.0,252.0,383.0,316.0,188.0,273.0,170.0],[107.0,86.0,160.0,188.0,274.0,248.0,235.0,204.0,372.0,206.0]],"1504":[[null,null,null,948.0,1105.0,1226.0,1512.0,1687.0,1942.0,2508.0],[12.0,30.0,51.0,91.0,109.0,61.0,227.0,220.0,205.0,108.0],[27.0,12.0,19.0,37.0,76.0,38.0,99.0,30.0,47.0,340.0]],"1505":[[null,null,null,1045.0,1221.0,1646.0,1722.0,2067.0,1877.0,2426.0],[60.0,38.0,84.0,91.0,72.0,128.0,118.0,116.0,168.0,148.0],[37.0,28.0,37.0,31.0,77.0,46.0,59.0,80.0,124.0,90.0]],"1506":[[null,null,null,792.0,925.0,1035.0,1280.0,1498.0,1713.0,2226.0],[8.0,17.0,43.0,44.0,62.0,70.0,48.0,66.0,56.0,100.0],[15.0,8.0,10.0,16.0,34.0,59.0,57.0,47.0,69.0,60.0]],"1507":[[null,null,null,1204.0,1322.0,1421.0,1710.0,1840.0,2040.0,2472.0],[86.0,175.0,231.0,254.0,246.0,317.0,291.0,201.0,339.0,156.0],[94.0,97.0,124.0,195.0,257.0,177.0,211.0,213.0,194.0,241.0]],"1508":[[null,null,null,967.0,1157.0,1312.0,1556.0,1764.0,1921.0,2263.0],[65.0,133.0,169.0,185.0,152.0,207.0,353.0,262.0,314.0,213.0],[47.0,50.0,95.0,103.0,109.0,149.0,208.0,205.0,250.0,283.0]],"1509":[[null,null,null,957.0,1005.0,1132.0,1321.0,1549.0,1751.0,1935.0],[19.0,33.0,24.0,45.0,38.0,40.0,43.0,34.0,61.0,47.0],[25.0,11.0,22.0,23.0,27.0,16.0,21.0,27.0,23.0,26.0]],"1510":[[null,null,null,1146.0,1351.0,1510.0,1761.0,1992.0,2171.0,2654.0],[296.0,408.0,521.0,771.0,676.0,704.0,675.0,539.0,682.0,840.0],[154.0,252.0,390.0,331.0,549.0,684.0,474.0,674.0,598.0,661.0]],"1511":[[null,null,null,1324.0,1404.0,1667.0,1956.0,2086.0,2295.0,2765.0],[49.0,99.0,141.0,171.0,172.0,214.0,172.0,172.0,254.0,169.0],[16.0,35.0,70.0,89.0,98.0,161.0,103.0,97.0,91.0,69.0]],"1512":[[null,null,null,1092.0,1283.0,1384.0,1648.0,1835.0,2036.0,2468.0],[287.0,241.0,229.0,366.0,293.0,320.0,348.0,403.0,448.0,250.0],[77.0,113.0,198.0,254.0,216.0,233.0,237.0,246.0,190.0,260.0]],"1513":[[null,null,null,1054.0,1320.0,1344.0,1659.0,1925.0,2035.0,2340.0],[31.0,27.0,37.0,56.0,47.0,43.0,62.0,28.0,112.0,104.0],[13.0,25.0,20.0,27.0,43.0,39.0,28.0,39.0,39.0,44.0]],"1601":[[null,null,null,672.0,794.0,635.0,778.0,813.0,958.0,943.0],[55.0,54.0,60.0,97.0,88.0,98.0,142.0,58.0,83.0,160.0],[34.0,67.0,30.0,29.0,51.0,48.0,108.0,72.0,65.0,37.0]],"1602":[[null,null,null,967.0,978.0,1111.0,1201.0,1318.0,1425.0,1606.0],[22.0,27.0,49.0,57.0,37.0,47.0,96.0,96.0,89.0,125.0],[47.0,26.0,25.0,11.0,39.0,54.0,36.0,33.0,74.0,56.0]],"1603":[[null,null,null,545.0,426.0,362.0,359.0,404.0,400.0,710.0],[13.0,6.0,9.0,4.0,8.0,12.0,6.0,14.0,8.0,49.0],[9.0,1.0,12.0,3.0,5.0,4.0,12.0,7.0,6.0,4.0]],"1604":[[null,null,null,658.0,794.0,755.0,967.0,910.0,1205.0,1200.0],[23.0,102.0,79.0,123.0,85.0,61.0,132.0,121.0,176.0,115.0],[12.0,5.0,13.0,30.0,127.0,30.0,85.0,100.0,124.0,79.0]],"1605":[[null,null,null,513.0,509.0,652.0,587.0,723.0,708.0,842.0],[17.0,16.0,16.0,19.0,29.0,19.0,13.0,50.0,27.0,43.0],[12.0,8.0,16.0,12.0,11.0,23.0,10.0,9.0,18.0,13.0]],"1606":[[null,null,null,565.0,674.0,623.0,915.0,759.0,952.0,1173.0],[18.0,26.0,22.0,33.0,34.0,42.0,51.0,41.0,26.0,65.0],[12.0,11.0,22.0,13.0,21.0,43.0,21.0,37.0,31.0,33.0]],"1607":[[null,null,null,902.0,994.0,1041.0,1142.0,1128.0,1246.0,1282.0],[87.0,105.0,190.0,221.0,99.0,161.0,185.0,371.0,172.0,223.0],[101.0,58.0,69.0,125.0,141.0,193.0,129.0,133.0,128.0,97.0]],"1608":[[null,null,null,627.0,682.0,703.0,841.0,945.0,893.0,1012.0],[26.0,42.0,52.0,38.0,37.0,81.0,35.0,37.0,31.0,103.0],[8.0,14.0,33.0,30.0,33.0,45.0,35.0,27.0,30.0,39.0]],"1609":[[null,null,null,940.0,1001.0,1128.0,1297.0,1289.0,1591.0,1810.0],[79.0,88.0,188.0,182.0,238.0,204.0,197.0,219.0,284.0,337.0],[74.0,64.0,57.0,91.0,138.0,138.0,139.0,136.0,133.0,116.0]],"1610":[[null,null,null,738.0,658.0,707.0,889.0,951.0,883.0,1037.0],[14.0,18.0,16.0,18.0,24.0,20.0,31.0,101.0,45.0,117.0],[14.0,11.0,8.0,25.0,13.0,10.0,21.0,27.0,47.0,108.0]],"1701":[[null,null,null,341.0,400.0,615.0,600.0,482.0,460.0,492.0],[9.0,8.0,10.0,4.0,7.0,10.0,6.0,6.0,8.0,5.0],[9.0,6.0,3.0,4.0,13.0,11.0,7.0,4.0,6.0,7.0]],"1702":[[null,null,null,null,null,null,490.0,471.0,542.0,631.0],[5.0,12.0,10.0,3.0,13.0,4.0,21.0,14.0,13.0,9.0],[4.0,0.0,1.0,1.0,0.0,1.0,6.0,1.0,9.0,26.0]],"1703":[[null,null,null,679.0,797.0,796.0,916.0,887.0,1000.0,1151.0],[31.0,41.0,49.0,81.0,117.0,86.0,123.0,67.0,101.0,105.0],[26.0,27.0,72.0,31.0,40.0,59.0,75.0,74.0,77.0,67.0]],"1704":[[null,null,null,null,null,437.0,536.0,null,500.0,536.0],[1.0,1.0,2.0,2.0,3.0,1.0,1.0,1.0,5.0,3.0],[1.0,0.0,1.0,1.0,2.0,1.0,2.0,1.0,0.0,2.0]],"1705":[[null,null,null,455.0,437.0,476.0,593.0,536.0,662.0,852.0],[16.0,6.0,12.0,20.0,20.0,40.0,40.0,20.0,9.0,21.0],[9.0,7.0,15.0,6.0,11.0,19.0,6.0,29.0,8.0,11.0]],"1706":[[null,null,null,499.0,601.0,431.0,581.0,687.0,487.0,607.0],[14.0,21.0,22.0,26.0,21.0,21.0,22.0,21.0,24.0,44.0],[10.0,9.0,10.0,12.0,24.0,25.0,16.0,10.0,13.0,12.0]],"1707":[[null,null,null,459.0,null,419.0,485.0,424.0,324.0,585.0],[9.0,4.0,10.0,6.0,8.0,6.0,7.0,5.0,2.0,3.0],[6.0,5.0,5.0,6.0,7.0,7.0,2.0,2.0,9.0,3.0]],"1708":[[null,null,null,686.0,657.0,738.0,838.0,995.0,642.0,1080.0],[18.0,21.0,18.0,34.0,8.0,13.0,6.0,8.0,14.0,8.0],[3.0,2.0,2.0,7.0,6.0,6.0,2.0,8.0,6.0,5.0]],"1709":[[null,null,null,332.0,null,462.0,403.0,435.0,758.0,385.0],[15.0,9.0,14.0,11.0,27.0,6.0,14.0,13.0,15.0,9.0],[7.0,9.0,8.0,5.0,6.0,13.0,21.0,14.0,12.0,9.0]],"1710":[[null,null,null,372.0,450.0,479.0,423.0,427.0,558.0,825.0],[7.0,8.0,12.0,13.0,11.0,5.0,12.0,11.0,16.0,13.0],[8.0,3.0,10.0,6.0,8.0,10.0,5.0,5.0,14.0,8.0]],"1711":[[null,null,null,null,458.0,416.0,408.0,null,458.0,544.0],[9.0,15.0,6.0,6.0,14.0,4.0,5.0,7.0,10.0,6.0],[5.0,6.0,6.0,10.0,4.0,11.0,3.0,1.0,3.0,3.0]],"1712":[[null,null,null,497.0,471.0,450.0,469.0,570.0,564.0,650.0],[23.0,38.0,43.0,42.0,41.0,61.0,66.0,36.0,37.0,31.0],[11.0,22.0,36.0,28.0,26.0,29.0,41.0,35.0,28.0,38.0]],"1713":[[null,null,null,626.0,521.0,595.0,625.0,569.0,767.0,736.0],[25.0,23.0,31.0,25.0,18.0,32.0,33.0,17.0,26.0,32.0],[17.0,16.0,24.0,18.0,22.0,15.0,13.0,34.0,26.0,24.0]],"1714":[[null,null,null,875.0,957.0,1053.0,1198.0,1271.0,1335.0,1519.0],[84.0,36.0,81.0,183.0,123.0,169.0,140.0,250.0,126.0,190.0],[27.0,24.0,48.0,47.0,57.0,66.0,111.0,45.0,67.0,42.0]],"1801":[[null,null,null,283.0,358.0,270.0,203.0,400.0,208.0,471.0],[27.0,4.0,10.0,7.0,9.0,5.0,14.0,2.0,13.0,6.0],[8.0,4.0,23.0,4.0,2.0,5.0,5.0,4.0,14.0,3.0]],"1802":[[null,null,null,447.0,469.0,450.0,522.0,541.0,528.0,674.0],[11.0,17.0,24.0,13.0,34.0,23.0,31.0,25.0,28.0,20.0],[3.0,3.0,9.0,5.0,11.0,13.0,15.0,17.0,2.0,8.0]],"1803":[[null,null,null,485.0,485.0,486.0,528.0,423.0,506.0,669.0],[8.0,42.0,26.0,31.0,25.0,26.0,24.0,20.0,19.0,37.0],[12.0,24.0,21.0,26.0,19.0,21.0,24.0,16.0,38.0,19.0]],"1804":[[null,null,null,342.0,447.0,465.0,466.0,593.0,336.0,500.0],[7.0,11.0,16.0,35.0,24.0,17.0,22.0,12.0,11.0,72.0],[11.0,8.0,4.0,4.0,7.0,20.0,26.0,12.0,21.0,13.0]],"1805":[[null,null,null,607.0,647.0,670.0,766.0,769.0,730.0,914.0],[46.0,30.0,45.0,42.0,99.0,22.0,51.0,52.0,40.0,40.0],[24.0,56.0,15.0,40.0,20.0,35.0,47.0,71.0,33.0,56.0]],"1806":[[null,null,null,514.0,566.0,554.0,553.0,546.0,559.0,694.0],[21.0,25.0,37.0,46.0,52.0,59.0,59.0,52.0,40.0,47.0],[16.0,13.0,15.0,36.0,22.0,35.0,34.0,35.0,28.0,42.0]],"1807":[[null,null,null,377.0,386.0,478.0,368.0,497.0,465.0,588.0],[33.0,18.0,35.0,21.0,23.0,29.0,27.0,26.0,13.0,22.0],[21.0,33.0,14.0,32.0,18.0,33.0,9.0,21.0,31.0,9.0]],"1808":[[null,null,null,478.0,432.0,542.0,637.0,583.0,675.0,736.0],[12.0,16.0,13.0,29.0,20.0,23.0,13.0,8.0,15.0,40.0],[16.0,7.0,15.0,14.0,20.0,24.0,15.0,13.0,20.0,17.0]],"1809":[[null,null,null,504.0,514.0,481.0,539.0,579.0,690.0,807.0],[13.0,15.0,21.0,19.0,32.0,33.0,28.0,24.0,16.0,39.0],[11.0,14.0,11.0,20.0,18.0,18.0,16.0,30.0,31.0,12.0]],"1810":[[null,null,null,658.0,597.0,578.0,683.0,603.0,847.0,975.0],[19.0,24.0,27.0,27.0,24.0,14.0,19.0,34.0,36.0,85.0],[7.0,19.0,24.0,27.0,22.0,28.0,11.0,17.0,15.0,32.0]],"1811":[[null,null,null,348.0,358.0,569.0,441.0,432.0,422.0,400.0],[16.0,16.0,25.0,15.0,12.0,16.0,29.0,20.0,8.0,12.0],[8.0,13.0,5.0,11.0,13.0,14.0,8.0,16.0,23.0,21.0]],"1812":[[null,null,null,null,null,null,null,null,null,318.0],[5.0,7.0,4.0,5.0,6.0,8.0,5.0,2.0,7.0,2.0],[0.0,4.0,4.0,3.0,2.0,7.0,2.0,8.0,3.0,2.0]],"1813":[[null,null,null,429.0,468.0,505.0,408.0,438.0,550.0,647.0],[12.0,5.0,8.0,8.0,11.0,9.0,10.0,22.0,11.0,14.0],[9.0,9.0,4.0,4.0,6.0,4.0,7.0,5.0,5.0,16.0]],"1814":[[null,null,null,462.0,610.0,477.0,541.0,484.0,763.0,720.0],[13.0,14.0,15.0,16.0,11.0,21.0,42.0,11.0,64.0,23.0],[5.0,9.0,10.0,7.0,11.0,16.0,12.0,14.0,69.0,13.0]],"1815":[[null,null,null,366.0,307.0,321.0,363.0,286.0,420.0,491.0],[11.0,18.0,22.0,12.0,20.0,20.0,15.0,15.0,15.0,20.0],[8.0,6.0,11.0,13.0,15.0,11.0,16.0,13.0,12.0,15.0]],"1816":[[null,null,null,641.0,667.0,769.0,794.0,828.0,784.0,909.0],[26.0,32.0,60.0,25.0,29.0,37.0,31.0,32.0,23.0,16.0],[11.0,20.0,10.0,9.0,28.0,18.0,17.0,25.0,19.0,36.0]],"1817":[[null,null,null,429.0,467.0,452.0,481.0,514.0,593.0,703.0],[34.0,35.0,41.0,44.0,31.0,62.0,46.0,31.0,40.0,34.0],[27.0,20.0,22.0,26.0,18.0,36.0,32.0,23.0,19.0,27.0]],"1818":[[null,null,null,null,357.0,241.0,208.0,229.0,287.0,245.0],[18.0,5.0,9.0,17.0,20.0,16.0,15.0,14.0,15.0,10.0],[2.0,6.0,4.0,7.0,12.0,18.0,11.0,10.0,14.0,22.0]],"1819":[[null,null,null,322.0,null,582.0,443.0,226.0,334.0,589.0],[4.0,4.0,9.0,5.0,9.0,7.0,6.0,3.0,3.0,2.0],[2.0,3.0,2.0,1.0,2.0,9.0,2.0,5.0,4.0,2.0]],"1820":[[null,null,null,357.0,572.0,531.0,626.0,687.0,700.0,707.0],[5.0,34.0,17.0,17.0,20.0,40.0,37.0,25.0,38.0,34.0],[19.0,15.0,12.0,13.0,36.0,25.0,20.0,32.0,21.0,41.0]],"1821":[[null,null,null,539.0,554.0,670.0,639.0,606.0,616.0,771.0],[35.0,27.0,66.0,57.0,101.0,32.0,68.0,95.0,35.0,55.0],[16.0,41.0,26.0,18.0,22.0,58.0,75.0,24.0,68.0,79.0]],"1822":[[null,null,null,null,null,null,279.0,498.0,477.0,374.0],[11.0,13.0,11.0,13.0,7.0,6.0,8.0,9.0,8.0,10.0],[8.0,8.0,3.0,6.0,6.0,10.0,11.0,7.0,10.0,5.0]],"1823":[[null,null,null,922.0,962.0,1042.0,1150.0,1185.0,1273.0,1553.0],[164.0,306.0,374.0,385.0,323.0,377.0,225.0,394.0,261.0,284.0],[243.0,150.0,202.0,237.0,296.0,297.0,194.0,166.0,159.0,249.0]],"1824":[[null,null,null,500.0,418.0,505.0,439.0,640.0,516.0,680.0],[23.0,21.0,23.0,28.0,26.0,32.0,26.0,14.0,17.0,34.0],[11.0,13.0,4.0,16.0,17.0,22.0,18.0,22.0,20.0,10.0]],"3101":[[null,null,null,907.0,853.0,1064.0,1317.0,1376.0,1293.0,1637.0],[37.0,32.0,50.0,46.0,44.0,48.0,55.0,52.0,90.0,74.0],[22.0,23.0,33.0,42.0,34.0,39.0,42.0,40.0,40.0,49.0]],"3102":[[null,null,null,1050.0,1162.0,1174.0,1401.0,1511.0,2237.0,2484.0],[7.0,13.0,28.0,21.0,93.0,195.0,68.0,257.0,145.0,270.0],[12.0,2.0,10.0,22.0,19.0,31.0,102.0,118.0,195.0,277.0]],"3103":[[null,null,null,1543.0,1685.0,1750.0,2109.0,2500.0,3061.0,3100.0],[82.0,201.0,162.0,137.0,235.0,392.0,356.0,513.0,505.0,349.0],[68.0,86.0,62.0,166.0,152.0,206.0,258.0,155.0,515.0,311.0]],"3104":[[null,null,null,931.0,983.0,1025.0,1290.0,1236.0,1908.0,1904.0],[5.0,5.0,8.0,10.0,15.0,22.0,25.0,34.0,27.0,52.0],[5.0,6.0,4.0,10.0,9.0,15.0,30.0,27.0,28.0,15.0]],"3105":[[null,null,null,1111.0,1044.0,1060.0,1198.0,1446.0,1429.0,1797.0],[18.0,9.0,17.0,26.0,21.0,30.0,19.0,55.0,29.0,51.0],[7.0,12.0,17.0,12.0,22.0,14.0,12.0,18.0,21.0,25.0]],"3106":[[null,null,null,null,null,813.0,707.0,803.0,1028.0,1412.0],[0.0,3.0,1.0,7.0,1.0,2.0,2.0,3.0,3.0,8.0],[0.0,1.0,3.0,1.0,7.0,0.0,3.0,0.0,5.0,1.0]],"3107":[[null,null,null,625.0,911.0,1032.0,981.0,1088.0,1467.0,1589.0],[13.0,11.0,15.0,11.0,9.0,0.0,10.0,6.0,39.0,22.0],[7.0,6.0,8.0,8.0,11.0,8.0,4.0,5.0,3.0,14.0]],"3108":[[null,null,null,1130.0,1227.0,1346.0,1416.0,1798.0,2269.0,2500.0],[15.0,71.0,34.0,92.0,50.0,111.0,75.0,128.0,226.0,64.0],[20.0,12.0,30.0,23.0,132.0,45.0,106.0,48.0,60.0,130.0]],"3109":[[null,null,null,844.0,599.0,636.0,816.0,938.0,1023.0,1333.0],[4.0,0.0,3.0,7.0,5.0,6.0,7.0,11.0,9.0,6.0],[0.0,4.0,1.0,2.0,5.0,4.0,3.0,5.0,6.0,6.0]],"3110":[[null,null,null,null,864.0,937.0,1068.0,1016.0,1050.0,1289.0],[3.0,4.0,0.0,4.0,24.0,21.0,22.0,35.0,37.0,36.0],[3.0,3.0,3.0,2.0,15.0,11.0,18.0,12.0,16.0,34.0]],"3201":[[null,null,null,1055.0,1102.0,1154.0,1323.0,1630.0,1873.0,2409.0],[6.0,4.0,10.0,13.0,5.0,12.0,41.0,24.0,11.0,48.0],[0.0,8.0,9.0,7.0,8.0,6.0,10.0,11.0,38.0,9.0]],"4101":[[null,null,null,650.0,null,713.0,1098.0,1000.0,1188.0,1383.0],[8.0,12.0,15.0,10.0,11.0,14.0,14.0,8.0,18.0,18.0],[4.0,3.0,9.0,7.0,7.0,6.0,13.0,5.0,8.0,9.0]],"4201":[[null,null,null,825.0,851.0,920.0,1298.0,1379.0,1419.0,1696.0],[19.0,38.0,33.0,40.0,58.0,72.0,118.0,47.0,108.0,62.0],[28.0,17.0,33.0,26.0,36.0,29.0,77.0,56.0,83.0,86.0]],"4202":[[null,null,null,441.0,475.0,537.0,615.0,805.0,866.0,1098.0],[2.0,2.0,9.0,4.0,5.0,6.0,8.0,11.0,7.0,12.0],[0.0,2.0,4.0,4.0,8.0,7.0,3.0,7.0,10.0,5.0]],"4203":[[null,null,null,1061.0,1088.0,1287.0,1319.0,1497.0,1667.0,1912.0],[56.0,125.0,138.0,220.0,165.0,166.0,204.0,119.0,237.0,282.0],[38.0,66.0,106.0,134.0,111.0,205.0,95.0,179.0,179.0,130.0]],"4204":[[null,null,null,639.0,766.0,667.0,759.0,772.0,1164.0,1277.0],[5.0,8.0,10.0,10.0,11.0,15.0,16.0,9.0,10.0,7.0],[6.0,4.0,4.0,9.0,5.0,11.0,9.0,9.0,7.0,9.0]],"4205":[[null,null,null,673.0,763.0,810.0,985.0,1000.0,849.0,1425.0],[30.0,32.0,56.0,51.0,67.0,125.0,86.0,99.0,52.0,134.0],[22.0,27.0,21.0,41.0,38.0,55.0,64.0,44.0,49.0,37.0]],"4206":[[null,null,null,782.0,829.0,821.0,1057.0,969.0,1154.0,1500.0],[6.0,22.0,19.0,22.0,19.0,22.0,22.0,29.0,50.0,29.0],[4.0,4.0,18.0,10.0,17.0,19.0,13.0,20.0,26.0,22.0]],"4301":[[null,null,null,723.0,854.0,814.0,947.0,976.0,1070.0,1251.0],[18.0,19.0,23.0,44.0,48.0,38.0,43.0,31.0,35.0,38.0],[19.0,16.0,20.0,14.0,23.0,26.0,26.0,31.0,26.0,41.0]],"4302":[[null,null,null,671.0,782.0,761.0,837.0,969.0,1046.0,1332.0],[14.0,22.0,29.0,38.0,40.0,33.0,35.0,31.0,33.0,51.0],[13.0,7.0,14.0,19.0,20.0,27.0,27.0,36.0,36.0,12.0]],"4401":[[null,null,null,249.0,null,250.0,264.0,322.0,369.0,428.0],[9.0,5.0,5.0,10.0,9.0,7.0,1.0,10.0,5.0,6.0],[11.0,6.0,3.0,5.0,5.0,6.0,4.0,4.0,7.0,3.0]],"4501":[[null,null,null,311.0,null,512.0,null,545.0,691.0,680.0],[2.0,1.0,0.0,0.0,8.0,7.0,4.0,3.0,4.0,2.0],[0.0,2.0,0.0,2.0,0.0,5.0,3.0,1.0,2.0,7.0]],"4502":[[null,null,null,482.0,749.0,510.0,597.0,683.0,750.0,895.0],[8.0,6.0,13.0,8.0,9.0,14.0,12.0,10.0,8.0,22.0],[9.0,8.0,6.0,9.0,8.0,11.0,5.0,10.0,13.0,16.0]],"4601":[[null,null,null,414.0,513.0,474.0,802.0,646.0,994.0,1079.0],[8.0,12.0,12.0,8.0,5.0,9.0,9.0,12.0,5.0,9.0],[8.0,4.0,5.0,9.0,5.0,4.0,1.0,6.0,6.0,4.0]],"4602":[[null,null,null,550.0,582.0,719.0,676.0,765.0,1220.0,1025.0],[25.0,32.0,25.0,29.0,28.0,52.0,26.0,39.0,37.0,35.0],[23.0,26.0,21.0,28.0,33.0,18.0,21.0,40.0,30.0,33.0]],"4603":[[null,null,null,null,null,666.0,1190.0,1163.0,1116.0,1568.0],[8.0,17.0,13.0,25.0,29.0,29.0,15.0,38.0,33.0,27.0],[12.0,9.0,8.0,8.0,11.0,9.0,23.0,9.0,11.0,13.0]],"4701":[[null,null,null,708.0,728.0,890.0,1049.0,1189.0,1069.0,1252.0],[20.0,19.0,19.0,33.0,25.0,11.0,13.0,15.0,14.0,10.0],[22.0,8.0,12.0,18.0,15.0,26.0,9.0,26.0,17.0,17.0]],"4801":[[null,null,null,null,null,null,597.0,549.0,null,null],[1.0,1.0,4.0,5.0,2.0,2.0,4.0,3.0,5.0,6.0],[1.0,1.0,0.0,2.0,0.0,2.0,3.0,3.0,2.0,1.0]],"4802":[[null,null,null,null,null,null,null,null,null,null],[0.0,1.0,3.0,0.0,2.0,1.0,4.0,1.0,1.0,1.0],[1.0,0.0,1.0,1.0,1.0,1.0,0.0,4.0,3.0,1.0]],"4901":[[null,null,null,null,null,null,null,null,null,null],[0.0,1.0,1.0,1.0,2.0,1.0,1.0,1.0,0.0,0.0],[0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0]]},"ine":[["2015",85.3,87.7,81.7],["2016",86.3,88.7,82.9],["2017",87.9,89.8,85.0],["2018",89.9,91.0,88.2],["2019",92.0,91.8,92.1],["2020",93.9,92.9,95.1],["2021",100.0,100.0,100.0],["2022",112.2,116.7,106.3],["2023",116.5,117.8,114.9],["2024",120.4,117.4,124.3],["2025",125.2,118.5,133.8],["2026",132.9,124.9,143.2]],"ine_latest":["2026-10","Outubro de 2026",136.16,127.66,147.06],"cost_ref":{"obra_nova":1234.17,"reab_profunda":684.69,"reab_energetica":322.48}}/*__DATA_END__*/;
+    const YEARS = RAW_DATA.years || [];
+    const MUNS = (RAW_DATA.muns || []).map(r => ({
+      code: r[0], name: r[1], nuts2: r[2], nuts3: r[3],
+      pop: r[4], venda: r[5], nova: r[6], exist: r[7], aval: r[8],
+      renda: r[9], irs: r[10], esfC: r[11], esfR: r[12], yld: r[13],
+      barreira: r[14], residual: r[15], al: r[16], repar: r[17], vagos: r[18],
+      lic: r[19], conc: r[20], exec: r[21], sobrelot: r[22], pti: r[23], rnalN: r[24]
+    }));
+    const BY_CODE = Object.fromEntries(MUNS.map(m => [m.code, m]));
+    const HIST = RAW_DATA.hist || {};
+
+    let CURRENT_CODE = BY_CODE["1823"] ? "1823" : (MUNS[0] ? MUNS[0].code : "");
+
+    const METRICS = [
+      { key: "venda", label: "Preço Venda Mediana (€/m²)", fmt: v => fmtNum(v, 0) + " €/m²", goodLow: true },
+      { key: "nova", label: "Preço Habitação Nova (€/m²)", fmt: v => fmtNum(v, 0) + " €/m²", goodLow: true },
+      { key: "residual", label: "Valor Residual do Solo (€/m²)", fmt: v => (v > 0 ? "+" : "") + fmtNum(v, 0) + " €/m²", goodLow: false },
+      { key: "esfC", label: "Taxa de Esforço Compra (%)", fmt: v => fmtNum(v, 1) + "%", goodLow: true },
+      { key: "esfR", label: "Taxa de Esforço Renda (%)", fmt: v => fmtNum(v, 1) + "%", goodLow: true },
+      { key: "renda", label: "Renda Mediana (€/m²)", fmt: v => fmtNum(v, 2) + " €/m²", goodLow: true },
+      { key: "yld", label: "Yield Bruta Arrendamento (%)", fmt: v => fmtNum(v, 2) + "%", goodLow: false },
+      { key: "barreira", label: "Barreira de Entrada (meses IRS)", fmt: v => fmtNum(v, 1) + " meses", goodLow: true },
+      { key: "irs", label: "Rendimento Líquido IRS (€/ano)", fmt: v => fmtNum(v, 0) + " €", goodLow: false },
+      { key: "al", label: "Pressão Alojamento Local (%)", fmt: v => fmtNum(v, 2) + "%", goodLow: true },
+      { key: "repar", label: "Edifícios c/ Necess. Reparação (%)", fmt: v => fmtNum(v, 1) + "%", goodLow: true },
+      { key: "lic", label: "Fogos Licenciados (N.º)", fmt: v => fmtNum(v, 0), goodLow: false },
+      { key: "conc", label: "Fogos Concluídos (N.º)", fmt: v => fmtNum(v, 0), goodLow: false },
+    ];
+
+    function fmtNum(v, d = 0) {
+      if (v === null || v === undefined || isNaN(v)) return "—";
+      return Number(v).toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function getRank(code, key, asc = false) {
+      const valid = MUNS.filter(m => m[key] !== null && m[key] !== undefined);
+      valid.sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]);
+      const idx = valid.findIndex(m => m.code === code);
+      return idx >= 0 ? { pos: idx + 1, total: valid.length } : null;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle("tab-active", active);
+        if (!active) {
+          b.classList.add("bg-[var(--content)]", "text-[var(--foreground)]");
+        } else {
+          b.classList.remove("bg-[var(--content)]", "text-[var(--foreground)]");
+        }
+      });
+      if (name === "rankings") renderRankings();
+      if (name === "comparar") renderCompare();
+      if (name === "custos") { renderIneChart(); renderSim(); }
+    }
+
+    function openMun(code) {
+      if (!BY_CODE[code]) return;
+      CURRENT_CODE = code;
+      switchTab("ficha");
+      renderFicha();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setCompare(codeA, codeB) {
+      document.getElementById("cmp-a").value = codeA;
+      document.getElementById("cmp-b").value = codeB;
+      switchTab("comparar");
+    }
+
+    function renderFicha() {
+      const m = BY_CODE[CURRENT_CODE];
+      if (!m) return;
+
+      const rVenda = getRank(m.code, "venda");
+      const rEsf = getRank(m.code, "esfC");
+      const rYld = getRank(m.code, "yld");
+      const rRes = getRank(m.code, "residual");
+      const rLic = getRank(m.code, "lic");
+
+      const residColor = m.residual === null ? "var(--muted-foreground)" : (m.residual >= 0 ? "var(--success)" : "var(--error)");
+      const esfColor = m.esfC === null ? "var(--muted-foreground)" : (m.esfC > 40 ? "var(--error)" : (m.esfC > 30 ? "var(--warning)" : "var(--success)"));
+
+      document.getElementById("ficha-hero").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">DTMN ${m.code}</span>
+              <span class="text-xs text-[var(--muted-foreground)] font-medium">${m.nuts2} › ${m.nuts3}</span>
+            </div>
+            <h2 class="text-2xl font-black tracking-tight m-0 mt-1">${m.name}</h2>
+            <p class="text-xs text-[var(--muted-foreground)] m-0 mt-1">
+              População: <strong class="text-[var(--foreground)] tabular">${fmtNum(m.pop, 0)} hab.</strong> ·
+              IRS Líquido Mediano: <strong class="text-[var(--foreground)] tabular">${fmtNum(m.irs, 0)} €/ano</strong>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setCompare('${m.code}', '${m.code === "1106" ? "1312" : "1106"}')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
+              Comparar (VS)
+            </button>
+            <button onclick="document.getElementById('sim-mun').value='${m.code}'; switchTab('custos');"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                    style="background: var(--primary); color: var(--primary-foreground);">
+              Simular Viabilidade
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 pt-3 border-t border-[var(--border)]">
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Venda Mediana</div>
+            <div class="text-lg font-black tabular mt-0.5">${fmtNum(m.venda, 0)} €/m²</div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular">${rVenda ? `#${rVenda.pos} / ${rVenda.total}` : "—"}</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Esforço Compra</div>
+            <div class="text-lg font-black tabular mt-0.5" style="color:${esfColor};">${fmtNum(m.esfC, 1)}%</div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular">${rEsf ? `#${rEsf.pos} / ${rEsf.total}` : "—"}</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Residual Solo (O.N.)</div>
+            <div class="text-lg font-black tabular mt-0.5" style="color:${residColor};">${m.residual !== null ? (m.residual > 0 ? "+" : "") + fmtNum(m.residual, 0) + " €" : "—"}</div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular">${rRes ? `#${rRes.pos} / ${rRes.total}` : "—"}</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Yield Bruta</div>
+            <div class="text-lg font-black tabular mt-0.5">${fmtNum(m.yld, 2)}%</div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular">${rYld ? `#${rYld.pos} / ${rYld.total}` : "—"}</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 col-span-2 sm:col-span-1">
+            <div class="text-xs text-[var(--muted-foreground)]">Fogos Licenciados</div>
+            <div class="text-lg font-black tabular mt-0.5">${fmtNum(m.lic, 0)}</div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] tabular">${rLic ? `#${rLic.pos} / ${rLic.total}` : "—"}</div>
+          </div>
+        </div>
+      `;
+
+      const row = (lbl, val, extra = "") => `
+        <tr class="stat-row border-b border-[var(--border)] last:border-0">
+          <td class="py-2 pr-2 text-xs text-[var(--muted-foreground)]">${lbl}</td>
+          <td class="py-2 pl-2 text-xs font-bold text-right tabular">${val}${extra ? ` <span class="font-normal text-[var(--muted-foreground)]">${extra}</span>` : ""}</td>
+        </tr>`;
+
+      document.getElementById("ficha-stats-mercado").innerHTML = `
+        <h3 class="text-sm font-bold m-0 mb-2">Mercado, Preços &amp; Esforço Financeiro</h3>
+        <table class="w-full border-collapse">
+          <tbody>
+            ${row("Venda — Habitação Nova", fmtNum(m.nova, 0) + " €/m²")}
+            ${row("Venda — Habitação Existente", fmtNum(m.exist, 0) + " €/m²")}
+            ${row("Avaliação Bancária Mediana", fmtNum(m.aval, 0) + " €/m²")}
+            ${row("Renda Mediana (Novos Contratos)", fmtNum(m.renda, 2) + " €/m²")}
+            ${row("Taxa de Esforço — Arrendamento (T2 90m²)", fmtNum(m.esfR, 1) + "%")}
+            ${row("Barreira de Entrada (20% + Impostos)", fmtNum(m.barreira, 1) + " meses")}
+            ${row("Price-to-Income (T2 90m² / IRS)", fmtNum(m.pti, 1) + " anos")}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("ficha-stats-parque").innerHTML = `
+        <h3 class="text-sm font-bold m-0 mb-2">Parque Habitacional, Oferta &amp; Turismo</h3>
+        <table class="w-full border-collapse">
+          <tbody>
+            ${row("Fogos Licenciados / Concluídos (Novos)", `${fmtNum(m.lic, 0)} / ${fmtNum(m.conc, 0)}`)}
+            ${row("Rácio de Execução de Obra (lag 2 anos)", m.exec !== null ? fmtNum(m.exec * 100, 0) + "%" : "—")}
+            ${row("Edifícios com Necessidade de Reparação", fmtNum(m.repar, 1) + "%")}
+            ${row("Alojamentos Vagos", fmtNum(m.vagos, 1) + "%")}
+            ${row("Alojamentos Sobrelotados", fmtNum(m.sobrelot, 1) + "%")}
+            ${row("Alojamento Local (RNAL)", `${fmtNum(m.rnalN, 0)} estab.`, `(${fmtNum(m.al, 2)}%)`)}
+          </tbody>
+        </table>
+      `;
+
+      renderLineChart("chart-vendas", [
+        { name: m.name, values: (HIST[m.code] || [[],[],[]])[0], color: "var(--chart-1)" }
+      ], RAW_DATA.cost_ref ? RAW_DATA.cost_ref.obra_nova : 1234);
+
+      renderFogosChart("chart-fogos", (HIST[m.code] || [[],[],[]])[1], (HIST[m.code] || [[],[],[]])[2]);
+
+      const peers = MUNS.filter(x => x.nuts3 === m.nuts3).sort((a, b) => (b.venda || 0) - (a.venda || 0));
+      document.getElementById("ficha-vizinhos").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-bold m-0">Tabela Regional — ${m.nuts3} (${peers.length} concelhos)</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">Clica num concelho para abrir a ficha</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-1.5 pr-2">#</th>
+                <th class="py-1.5 px-2">Município</th>
+                <th class="py-1.5 px-2 text-right">Venda €/m²</th>
+                <th class="py-1.5 px-2 text-right">Esforço %</th>
+                <th class="py-1.5 px-2 text-right">Residual Solo</th>
+                <th class="py-1.5 pl-2 text-right">Duelo</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${peers.map((p, i) => `
+                <tr class="stat-row border-b border-[var(--border)] last:border-0 ${p.code === m.code ? 'font-bold' : ''}"
+                    style="${p.code === m.code ? 'background: color-mix(in srgb, var(--primary) 12%, transparent);' : ''}">
+                  <td class="py-1.5 pr-2 tabular text-[var(--muted-foreground)]">${i + 1}</td>
+                  <td class="py-1.5 px-2 cursor-pointer hover:underline" onclick="openMun('${p.code}')">${p.name}</td>
+                  <td class="py-1.5 px-2 text-right tabular">${fmtNum(p.venda, 0)} €</td>
+                  <td class="py-1.5 px-2 text-right tabular">${fmtNum(p.esfC, 1)}%</td>
+                  <td class="py-1.5 px-2 text-right tabular" style="color:${p.residual !== null && p.residual >= 0 ? 'var(--success)' : 'var(--error)'};">
+                    ${p.residual !== null ? (p.residual > 0 ? "+" : "") + fmtNum(p.residual, 0) + " €" : "—"}
+                  </td>
+                  <td class="py-1.5 pl-2 text-right">
+                    ${p.code !== m.code ? `<button onclick="setCompare('${m.code}','${p.code}')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer text-xs">VS</button>` : "—"}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderLineChart(containerId, seriesList, refLineVal = null) {
+      const el = document.getElementById(containerId);
+      const W = 560, H = 200, padL = 52, padR = 16, padT = 18, padB = 28;
+      const allVals = seriesList.flatMap(s => s.values.filter(v => v !== null && v !== undefined));
+      if (refLineVal !== null) allVals.push(refLineVal);
+      if (!allVals.length) { el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-8 text-center">Sem série histórica suficiente.</div>`; return; }
+
+      const minV = Math.max(0, Math.floor(Math.min(...allVals) * 0.85 / 100) * 100);
+      const maxV = Math.ceil(Math.max(...allVals) * 1.08 / 100) * 100 || 1000;
+      const xPos = i => padL + (i / Math.max(1, YEARS.length - 1)) * (W - padL - padR);
+      const yPos = v => padT + (1 - (v - minV) / Math.max(1, maxV - minV)) * (H - padT - padB);
+
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const val = minV + (g / 4) * (maxV - minV);
+        const y = yPos(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end">${Math.round(val)}</text>`;
+      }
+      YEARS.forEach((yr, i) => {
+        if (i % 2 === 0 || i === YEARS.length - 1) {
+          grid += `<text x="${xPos(i)}" y="${H - 6}" text-anchor="middle">${yr}</text>`;
+        }
+      });
+
+      let refSvg = "";
+      if (refLineVal !== null) {
+        const ry = yPos(refLineVal);
+        refSvg = `
+          <line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5,4" />
+          <text x="${W - padR}" y="${ry - 5}" text-anchor="end" style="fill: var(--warning); font-weight: 700;">Custo Obra Nova (${Math.round(refLineVal)} €/m²)</text>
+        `;
+      }
+
+      let paths = "";
+      seriesList.forEach(s => {
+        let pts = [];
+        s.values.forEach((v, i) => {
+          if (v !== null && v !== undefined) pts.push([xPos(i), yPos(v), v, YEARS[i]]);
+        });
+        if (pts.length) {
+          const d = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+          paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+          pts.forEach(p => {
+            paths += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${s.color}"><title>${s.name} (${p[3]}): ${fmtNum(p[2], 0)} €/m²</title></circle>`;
+          });
+        }
+      });
+
+      const legend = seriesList.map(s => `<span class="inline-flex items-center gap-1.5 text-xs font-semibold"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${s.color};"></span>${s.name}</span>`).join(" ");
+      el.innerHTML = `
+        <div class="flex flex-wrap gap-4 mb-1">${legend}</div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[340px]">${grid}${refSvg}${paths}</svg>
+      `;
+    }
+
+    function renderFogosChart(containerId, licArr, concArr) {
+      const el = document.getElementById(containerId);
+      const W = 560, H = 175, padL = 44, padR = 12, padT = 14, padB = 26;
+      const allV = [...licArr, ...concArr].filter(v => v !== null && v !== undefined);
+      if (!allV.length) { el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-6 text-center">Sem dados de licenciamentos.</div>`; return; }
+      const maxV = Math.max(10, Math.ceil(Math.max(...allV) * 1.15));
+      const slotW = (W - padL - padR) / YEARS.length;
+      const yPos = v => padT + (1 - v / maxV) * (H - padT - padB);
+      const baseY = H - padB;
+
+      let svg = "";
+      for (let g = 0; g <= 3; g++) {
+        const val = (g / 3) * maxV;
+        const y = yPos(val);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end">${Math.round(val)}</text>`;
+      }
+
+      YEARS.forEach((yr, i) => {
+        const x0 = padL + i * slotW + 4;
+        const bw = Math.max(6, (slotW - 12) / 2);
+        const lv = licArr[i] || 0;
+        const cv = concArr[i] || 0;
+        svg += `<rect x="${x0}" y="${yPos(lv)}" width="${bw}" height="${Math.max(0, baseY - yPos(lv))}" rx="2" fill="var(--chart-1)"><title>Licenciados ${yr}: ${lv}</title></rect>`;
+        svg += `<rect x="${x0 + bw + 2}" y="${yPos(cv)}" width="${bw}" height="${Math.max(0, baseY - yPos(cv))}" rx="2" fill="var(--chart-3)"><title>Concluídos ${yr}: ${cv}</title></rect>`;
+        svg += `<text x="${x0 + bw}" y="${H - 6}" text-anchor="middle">${String(yr).slice(2)}</text>`;
+      });
+
+      el.innerHTML = `
+        <div class="flex gap-4 mb-1 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-1);"></span>Licenciados</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-3);"></span>Concluídos</span>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[340px]">${svg}</svg>
+      `;
+    }
+
+    function renderRankings() {
+      const mKey = document.getElementById("rank-metric").value;
+      const reg = document.getElementById("rank-region").value;
+      const dir = document.getElementById("rank-dir").value;
+      const filt = document.getElementById("rank-filter").value.trim().toLowerCase();
+      const meta = METRICS.find(x => x.key === mKey) || METRICS[0];
+
+      let list = MUNS.filter(m => m[mKey] !== null && m[mKey] !== undefined);
+      if (reg.startsWith("N2:")) list = list.filter(m => m.nuts2 === reg.slice(3));
+      else if (reg.startsWith("N3:")) list = list.filter(m => m.nuts3 === reg.slice(3));
+
+      list.sort((a, b) => dir === "asc" ? a[mKey] - b[mKey] : b[mKey] - a[mKey]);
+      const maxAbs = Math.max(...list.map(x => Math.abs(x[mKey])), 1);
+
+      const indexed = list.map((m, idx) => ({ ...m, rankPos: idx + 1 }));
+      const shown = filt
+        ? indexed.filter(m => m.name.toLowerCase().includes(filt) || m.nuts3.toLowerCase().includes(filt) || m.nuts2.toLowerCase().includes(filt))
+        : indexed.slice(0, 50);
+
+      document.getElementById("rank-title").textContent = `${meta.label} (${dir === "desc" ? "Maior → Menor" : "Menor → Maior"})`;
+      document.getElementById("rank-col-lbl").textContent = meta.label.split("(")[0].trim();
+      document.getElementById("rank-count").textContent = `A mostrar ${shown.length} de ${list.length} municípios com dados`;
+
+      document.getElementById("rank-tbody").innerHTML = shown.map(m => {
+        const pct = Math.min(100, Math.round((Math.abs(m[mKey]) / maxAbs) * 100));
+        const barCol = (mKey === "residual" && m.residual < 0) ? "var(--error)" : "var(--primary)";
+        return `
+          <tr class="stat-row border-b border-[var(--border)] cursor-pointer" onclick="openMun('${m.code}')">
+            <td class="py-2 px-3 font-black tabular text-[var(--muted-foreground)]">${m.rankPos}</td>
+            <td class="py-2 px-3 font-bold">${m.name}</td>
+            <td class="py-2 px-3 text-[var(--muted-foreground)]">${m.nuts3}</td>
+            <td class="py-2 px-3 text-right font-black tabular">${meta.fmt(m[mKey])}</td>
+            <td class="py-2 px-3 hidden sm:table-cell">
+              <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%; background:${barCol};"></div>
+              </div>
+            </td>
+            <td class="py-2 px-3 text-right tabular">${fmtNum(m.venda, 0)} €</td>
+            <td class="py-2 px-3 text-right tabular">${fmtNum(m.esfC, 1)}%</td>
+            <td class="py-2 px-3 text-right tabular" style="color:${m.residual !== null && m.residual >= 0 ? 'var(--success)' : 'var(--error)'};">
+              ${m.residual !== null ? (m.residual > 0 ? "+" : "") + fmtNum(m.residual, 0) + " €" : "—"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCompare() {
+      const a = BY_CODE[document.getElementById("cmp-a").value];
+      const b = BY_CODE[document.getElementById("cmp-b").value];
+      if (!a || !b) return;
+
+      const cmpMetrics = METRICS.slice(0, 11);
+      let html = `
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border)]">
+          <div class="font-black text-base" style="color:var(--chart-1);">${a.name}</div>
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">CONFRONTO DIRETO</div>
+          <div class="font-black text-base text-right" style="color:var(--chart-2);">${b.name}</div>
+        </div>
+        <div class="space-y-3">
+      `;
+
+      cmpMetrics.forEach(m => {
+        const va = a[m.key], vb = b[m.key];
+        const maxV = Math.max(Math.abs(va || 0), Math.abs(vb || 0), 1);
+        const wa = va !== null ? Math.round((Math.abs(va) / maxV) * 100) : 0;
+        const wb = vb !== null ? Math.round((Math.abs(vb) / maxV) * 100) : 0;
+        html += `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-bold tabular">${va !== null ? m.fmt(va) : "—"}</span>
+              <span class="text-[var(--muted-foreground)] text-center px-2">${m.label}</span>
+              <span class="font-bold tabular">${vb !== null ? m.fmt(vb) : "—"}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="h-2 rounded-l-full bg-[var(--content)] flex justify-end overflow-hidden">
+                <div class="h-full rounded-l-full" style="width:${wa}%; background:var(--chart-1);"></div>
+              </div>
+              <div class="h-2 rounded-r-full bg-[var(--content)] overflow-hidden">
+                <div class="h-full rounded-r-full" style="width:${wb}%; background:var(--chart-2);"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      document.getElementById("cmp-bars").innerHTML = html;
+
+      renderLineChart("cmp-chart", [
+        { name: a.name, values: (HIST[a.code] || [[],[],[]])[0], color: "var(--chart-1)" },
+        { name: b.name, values: (HIST[b.code] || [[],[],[]])[0], color: "var(--chart-2)" }
+      ], RAW_DATA.cost_ref ? RAW_DATA.cost_ref.obra_nova : 1234);
+
+      const diffVenda = (a.venda && b.venda) ? (((a.venda / b.venda) - 1) * 100).toFixed(1) : null;
+      document.getElementById("cmp-verdict").innerHTML = `
+        <div class="font-bold text-xs uppercase text-[var(--muted-foreground)]">Leitura Rápida</div>
+        <div>• <strong>Preço/m²:</strong> ${diffVenda !== null ? `${a.name} é <strong>${diffVenda > 0 ? "+" : ""}${diffVenda}%</strong> face a ${b.name}` : "Dados parciais"}.</div>
+        <div>• <strong>Viabilidade Obra Nova:</strong> ${a.name} (${a.residual !== null ? fmtNum(a.residual, 0) + " €/m²" : "N/D"}) vs. ${b.name} (${b.residual !== null ? fmtNum(b.residual, 0) + " €/m²" : "N/D"}).</div>
+        <div>• <strong>Esforço Familiar (Compra):</strong> ${a.name} (${fmtNum(a.esfC, 1)}%) vs. ${b.name} (${fmtNum(b.esfC, 1)}%).</div>
+      `;
+    }
+
+    function renderIneChart() {
+      const rows = RAW_DATA.ine || [];
+      const latest = RAW_DATA.ine_latest;
+      if (latest) {
+        document.getElementById("ine-latest-val").textContent = fmtNum(latest[2], 1);
+        document.getElementById("ine-latest-sub").textContent = `${latest[1]} · Mat: ${fmtNum(latest[3], 1)} | Mão-de-obra: ${fmtNum(latest[4], 1)}`;
+      }
+      const el = document.getElementById("chart-ine");
+      if (!rows.length) return;
+      const W = 540, H = 220, padL = 44, padR = 16, padT = 16, padB = 26;
+      const allV = rows.flatMap(r => [r[1], r[2], r[3]]).filter(Boolean);
+      const minV = Math.floor(Math.min(...allV) / 10) * 10;
+      const maxV = Math.ceil(Math.max(...allV) / 10) * 10;
+      const xPos = i => padL + (i / Math.max(1, rows.length - 1)) * (W - padL - padR);
+      const yPos = v => padT + (1 - (v - minV) / Math.max(1, maxV - minV)) * (H - padT - padB);
+
+      let svg = "";
+      for (let g = 0; g <= 4; g++) {
+        const val = minV + (g / 4) * (maxV - minV);
+        const y = yPos(val);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end">${Math.round(val)}</text>`;
+      }
+      rows.forEach((r, i) => {
+        if (i % 2 === 0 || i === rows.length - 1) svg += `<text x="${xPos(i)}" y="${H - 6}" text-anchor="middle">${r[0]}</text>`;
+      });
+
+      const defs = [
+        { idx: 3, name: "Mão-de-obra", col: "var(--chart-1)" },
+        { idx: 1, name: "Total ICCHN", col: "var(--chart-2)" },
+        { idx: 2, name: "Materiais", col: "var(--chart-4)" },
+      ];
+      defs.forEach(s => {
+        const d = rows.map((r, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(r[s.idx]).toFixed(1)}`).join(" ");
+        svg += `<path d="${d}" fill="none" stroke="${s.col}" stroke-width="2.5" />`;
+      });
+
+      el.innerHTML = `
+        <div class="flex flex-wrap gap-4 mb-1 text-xs font-semibold">
+          ${defs.map(s => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${s.col};"></span>${s.name}</span>`).join("")}
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[320px]">${svg}</svg>
+      `;
+    }
+
+    function renderSim() {
+      const m = BY_CODE[document.getElementById("sim-mun").value];
+      const tipo = document.getElementById("sim-tipo").value;
+      const area = Number(document.getElementById("sim-area").value);
+      const iva = Number(document.getElementById("sim-iva").value);
+      document.getElementById("sim-area-lbl").textContent = `${area} m²`;
+      if (!m) return;
+
+      const custoM2 = (RAW_DATA.cost_ref && RAW_DATA.cost_ref[tipo]) || 1234.17;
+      const custoSemIva = custoM2 * area;
+      const custoComIva = custoSemIva * (1 + iva / 100);
+      const vendaM2 = (tipo === "obra_nova" && m.nova) ? m.nova : (m.venda || m.exist || 0);
+      const valorMercado = vendaM2 * area;
+      const margemTerreno = valorMercado - custoComIva;
+      const margemCol = margemTerreno >= 0 ? "var(--success)" : "var(--error)";
+
+      document.getElementById("sim-output").innerHTML = `
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Custo Obra c/ IVA (${iva}%)</div>
+          <div class="text-lg font-black tabular mt-0.5">${fmtNum(custoComIva, 0)} €</div>
+          <div class="text-xs text-[var(--muted-foreground)] tabular">${fmtNum(custoSemIva, 0)} € s/ IVA</div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Valor Mercado (${m.name})</div>
+          <div class="text-lg font-black tabular mt-0.5">${fmtNum(valorMercado, 0)} €</div>
+          <div class="text-xs text-[var(--muted-foreground)] tabular">Ref: ${fmtNum(vendaM2, 0)} €/m²</div>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 col-span-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Folga para Terreno/Aquisição + Projetos + Lucro</div>
+          <div class="text-xl font-black tabular mt-0.5" style="color:${margemCol};">${margemTerreno >= 0 ? "+" : ""}${fmtNum(margemTerreno, 0)} €</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            ${margemTerreno >= 0
+              ? `Viável em ${m.name} (folga de ${fmtNum(margemTerreno / area, 0)} €/m² · IVA 6% poupa ${fmtNum(custoSemIva * 0.17, 0)} € face a 23%).`
+              : `Atenção: o custo c/ IVA excede o preço mediano de mercado em ${m.name} (${fmtNum(Math.abs(margemTerreno / area), 0)} €/m² acima da mediana).`}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("habistats_theme", dark ? "dark" : "light");
+      document.getElementById("theme-btn").textContent = dark ? "Modo Claro" : "Modo Escuro";
+    }
+
+    function init() {
+      if (localStorage.getItem("habistats_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+        document.getElementById("theme-btn").textContent = "Modo Claro";
+      }
+
+      const sortedMuns = [...MUNS].sort((a, b) => a.name.localeCompare(b.name, "pt"));
+      const munOpts = sortedMuns.map(m => `<option value="${m.code}">${m.name} (${m.nuts3})</option>`).join("");
+      ["cmp-a", "cmp-b", "sim-mun"].forEach(id => {
+        document.getElementById(id).innerHTML = munOpts;
+      });
+      if (BY_CODE["1823"]) {
+        document.getElementById("cmp-a").value = "1823";
+        document.getElementById("sim-mun").value = "1823";
+      }
+      if (BY_CODE["0603"]) document.getElementById("cmp-b").value = "0603";
+
+      document.getElementById("rank-metric").innerHTML = METRICS.map(m => `<option value="${m.key}">${m.label}</option>`).join("");
+
+      const nuts2 = [...new Set(MUNS.map(m => m.nuts2))].sort();
+      const nuts3 = [...new Set(MUNS.map(m => m.nuts3))].sort();
+      document.getElementById("rank-region").innerHTML =
+        `<option value="">Todo o País (308 municípios)</option>` +
+        `<optgroup label="NUTS II">${nuts2.map(n => `<option value="N2:${n}">${n}</option>`).join("")}</optgroup>` +
+        `<optgroup label="NUTS III">${nuts3.map(n => `<option value="N3:${n}">${n}</option>`).join("")}</optgroup>`;
+
+      const gs = document.getElementById("global-search");
+      const gd = document.getElementById("global-dropdown");
+      gs.addEventListener("input", () => {
+        const q = gs.value.trim().toLowerCase();
+        if (!q) { gd.classList.add("hidden"); return; }
+        const hits = sortedMuns.filter(m => m.name.toLowerCase().includes(q) || m.nuts3.toLowerCase().includes(q) || m.code.includes(q)).slice(0, 12);
+        if (!hits.length) { gd.classList.add("hidden"); return; }
+        gd.innerHTML = hits.map(m => `
+          <div class="px-3 py-2 text-xs cursor-pointer hover:bg-[var(--content)] flex justify-between items-center border-b border-[var(--border)] last:border-0"
+               onclick="openMun('${m.code}'); document.getElementById('global-search').value=''; document.getElementById('global-dropdown').classList.add('hidden');">
+            <span><strong>${m.name}</strong> <span class="text-[var(--muted-foreground)]">(${m.nuts3})</span></span>
+            <span class="font-bold tabular">${fmtNum(m.venda, 0)} €/m²</span>
+          </div>
+        `).join("");
+        gd.classList.remove("hidden");
+      });
+      document.addEventListener("click", e => {
+        if (!gs.contains(e.target) && !gd.contains(e.target)) gd.classList.add("hidden");
+      });
+
+      renderFicha();
+    }
+
+    init();
+  </script>
+</body>
+</html>
